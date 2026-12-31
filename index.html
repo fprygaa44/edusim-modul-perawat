@@ -101,28 +101,27 @@
       background-size: 22px 22px;
       border: 1px solid #1e293b;
     }
-    .rhy-btn {
-      border: 1px solid #334155; background: #0f172a; color: #cbd5e1;
-      padding: 6px 11px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; cursor: pointer;
-    }
-    .rhy-btn.active { background: #059669; border-color: #34d399; color: #fff; }
-    .rhy-btn.crit.active { background: #dc2626; border-color: #fca5a5; color: #fff; }
-    .rhy-btn.warn.active { background: #d97706; border-color: #fde68a; color: #fff; }
-    .burn-part { cursor: pointer; transition: fill 0.15s; }
+    .burn-part { cursor: pointer; transition: fill 0.15s ease; }
     .burn-part.burned { fill: #ef4444 !important; stroke: #991b1b !important; }
-    details.mod-acc > summary { list-style: none; cursor: pointer; user-select: none; }
-    details.mod-acc > summary::-webkit-details-marker { display: none; }
-    details.mod-acc[open] .acc-chev { transform: rotate(180deg); }
+    .rhy-btn {
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      border: 1px solid #334155; background: #0f172a; color: #cbd5e1; cursor: pointer;
+    }
+    .rhy-btn.active { background: #059669; border-color: #10b981; color: #fff; }
+    .rhy-btn.warn.active { background: #d97706; border-color: #f59e0b; color: #fff; }
+    .rhy-btn.crit.active { background: #dc2626; border-color: #ef4444; color: #fff; }
+    details.mod-acc summary { list-style: none; cursor: pointer; }
+    details.mod-acc summary::-webkit-details-marker { display: none; }
+    details.mod-acc[open] > summary .acc-chev { transform: rotate(180deg); }
   </style>
 </head>
-<body class="pb-24 md:pb-12">
-
-  <!-- TOPBAR RINGKAS -->
+<body class="pb-12">
+  <!-- HEADER UTAMA -->
   <header class="sticky top-0 z-40 glass-bar">
     <div class="max-w-[1440px] mx-auto px-4 h-16 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="switchView('v-home')">
         <div class="w-9 h-9 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">+</div>
-        <div class="whitespace-nowrap">
+        <div>
           <div class="text-sm font-extrabold leading-tight">Modul Keperawatan <span class="text-emerald-600">V6</span></div>
           <div class="text-[11px] text-slate-500 hidden sm:block">Akademi Klinis</div>
         </div>
@@ -311,7 +310,29 @@
 
       <!-- SIM 2: VENTILATOR -->
       <div id="sim2" class="card-ui p-5 sim-pane hidden space-y-3">
-        <h3 class="font-extrabold text-base">2. Simulator Ventilator Mekanik (Lung-Protective)</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-extrabold text-base">2. Simulator Ventilator Mekanik (Lung-Protective)</h3>
+            <p class="text-xs text-slate-500">Visualisasi paru-paru mengembang &amp; mengempis sinkron dengan gelombang tekanan/aliran napas.</p>
+          </div>
+          <button id="v-aud-btn" onclick="toggleVentAudio()" class="px-3 py-1.5 rounded-full text-xs font-bold bg-sky-600 text-white">▶ Aktifkan Suara Napas</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-3 items-center">
+          <div class="p-3 rounded-2xl bg-slate-950 border border-slate-700 flex flex-col items-center justify-center">
+            <svg viewBox="0 0 120 110" class="w-32 h-28">
+              <!-- Trakea & ETT -->
+              <rect x="54" y="6" width="12" height="36" rx="4" fill="#94a3b8"/>
+              <path d="M54 40 L36 52 M66 40 L84 52" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+              <!-- Paru Kiri & Kanan (Animasi Skala) -->
+              <g id="vent-lungs" style="transform-origin: 60px 68px; transition: transform 0.25s ease;">
+                <path d="M52 46 C30 46 18 62 20 84 C21 96 34 100 48 94 C52 92 54 84 54 74 Z" fill="#0ea5e9" fill-opacity="0.75" stroke="#38bdf8" stroke-width="2"/>
+                <path d="M68 46 C90 46 102 62 100 84 C99 96 86 100 72 94 C68 92 66 84 66 74 Z" fill="#0ea5e9" fill-opacity="0.75" stroke="#38bdf8" stroke-width="2"/>
+              </g>
+            </svg>
+            <div id="vent-phase-lbl" class="text-[11px] font-mono text-sky-400 font-bold mt-1">Inspirasi / Ekspirasi</div>
+          </div>
+          <canvas id="cv-vent" class="w-full rounded-xl bg-slate-950 border border-slate-700" style="height:130px;"></canvas>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
             <label class="font-bold">Tidal Volume (mL)</label>
@@ -330,60 +351,101 @@
           </div>
         </div>
         <div id="v-out" class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 text-xs font-semibold">Minute Ventilation (MV): <strong>5.88 L/mnt</strong> • Target aman 6–8 mL/kg PBW.</div>
+        <div class="p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200 text-xs space-y-1 leading-relaxed">
+          <p><strong>Penjelasan &amp; Contoh Klinis:</strong></p>
+          <p>• <strong>ARDS / Gagal Napas Hipoksemik:</strong> Gunakan <em>Lung-Protective</em> (VT rendah 6 mL/kg PBW + PEEP 8–12 cmH₂O) agar alveoli tidak kolaps maupun pecah (barotrauma).</p>
+          <p>• <strong>Alarm Ppeak Tinggi:</strong> Cek apakah pasien menggigit selang ETT, banyak sekret (perlu suction), atau bronkospasme (asma/PPOK).</p>
+        </div>
       </div>
 
       <!-- SIM 3: CPR / RJP -->
       <div id="sim3" class="card-ui p-5 sim-pane hidden space-y-4">
-        <h3 class="font-extrabold text-base">2. Metronom RJP / CPR (Target AHA 110 bpm)</h3>
+        <h3 class="font-extrabold text-base">3. Metronom RJP / CPR (Target AHA 110 bpm)</h3>
         <div class="flex flex-wrap items-center gap-4">
           <div class="text-4xl font-extrabold text-rose-600" id="cpr-count">0 / 30</div>
           <button onclick="pumpCPR()" class="px-5 py-2.5 rounded-full bg-rose-600 text-white font-bold text-sm">⬇ Kompresi (Spasi)</button>
           <button id="btn-cpr-auto" onclick="toggleCPR()" class="px-5 py-2.5 rounded-full bg-emerald-600 text-white font-bold text-sm">▶ Auto 110 bpm</button>
           <button onclick="resetCPR()" class="px-4 py-2.5 rounded-full border border-slate-200 dark:border-slate-700 font-bold text-sm">Reset</button>
         </div>
-        <div class="p-3 rounded-xl bg-sky-50 dark:bg-sky-900/30 border border-sky-200 dark:border-sky-800 text-xs text-sky-900 dark:text-sky-200">
-          Target AHA: <strong>100–120 kompresi/menit</strong>, kedalaman <strong>5–6 cm</strong>, recoil dada penuh, rasio <strong>30:2</strong>.
+        <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-3 items-center p-4 rounded-2xl bg-slate-950 border border-slate-700">
+          <!-- Visual Tangan Kompresi Dada SVG -->
+          <div class="flex flex-col items-center">
+            <svg viewBox="0 0 180 120" class="w-48 h-32">
+              <!-- Toraks / Dada Pasien -->
+              <rect x="20" y="72" width="140" height="36" rx="18" fill="#cbd5e1" stroke="#64748b" stroke-width="2"/>
+              <path d="M55 72 Q90 60 125 72" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+              <!-- Titik Sternum -->
+              <circle cx="90" cy="76" r="5" fill="#ef4444"/>
+              <!-- Tangan Penolong (Animasi Turun-Naik) -->
+              <g id="cpr-hands" style="transition: transform 0.1s ease-out;">
+                <rect x="78" y="10" width="24" height="44" rx="10" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+                <rect x="64" y="48" width="52" height="18" rx="9" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+                <path d="M90 56 L90 70" stroke="#dc2626" stroke-width="3" stroke-dasharray="3 2"/>
+              </g>
+            </svg>
+            <span class="text-[11px] font-mono text-amber-400">2 Tangan di Tengah Sternum</span>
+          </div>
+          <div class="space-y-2.5">
+            <div class="flex justify-between text-[11px] font-mono text-slate-400">
+              <span>Indikator Kompresi Dada (Target: 5–6 cm)</span>
+              <span id="cpr-depth-txt" class="text-emerald-400 font-bold">Recoil Penuh (0 cm)</span>
+            </div>
+            <div class="w-full h-4 rounded-full bg-slate-800 overflow-hidden">
+              <div id="cpr-bar" class="h-full bg-rose-500 transition-all duration-100 rounded-full" style="width:0%"></div>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              <strong>Contoh Kasus:</strong> Pasien henti jantung mendadak (VT tanpa nadi / VF / Asystole) → segera lakukan <strong>RJP 30 kompresi : 2 ventilasi</strong> dengan jeda &lt;10 detik dan pasang <strong>AED</strong> sesegera mungkin.
+            </p>
+          </div>
         </div>
       </div>
 
-      <!-- SIM 6: LAB AUSKULTASI + UPLOAD MP3 ASLI -->
+      <!-- SIM 6: LAB AUSKULTASI (VISUAL TITIK TUBUH + PENJELASAN KLINIS) -->
       <div id="sim6" class="card-ui p-5 sim-pane hidden space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="font-extrabold text-base">3. Lab Auskultasi Real-Time (Sintetis + Upload MP3 Asli)</h3>
-            <p class="text-xs text-slate-500">Klik tombol suara untuk mendengar suara sintetis atau muat file MP3/WAV rekaman asli Anda.</p>
+            <h3 class="font-extrabold text-base">6. Lab Auskultasi Real-Time &amp; Peta Titik Tubuh</h3>
+            <p class="text-xs text-slate-500">Klik tombol suara atau titik pada gambar tubuh untuk mendengarkan suara klinis dan mengetahui lokasinya.</p>
           </div>
           <button onclick="stopAllAus()" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">⏹ Stop Suara</button>
         </div>
-        <div id="s6-status" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
-          Pilih jenis suara di bawah untuk mulai mendengarkan.
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="playAus('s1s2','S1-S2 (Jantung Normal)')" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-emerald-50">S1-S2</button>
-          <button onclick="playAus('s3','S3 Gallop')" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-emerald-50">S3 Gallop</button>
-          <button onclick="playAus('murmur','Murmur Sistolik')" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-emerald-50">Murmur</button>
-          <button onclick="playAus('ves','Vesikuler (Paru Normal)')" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-emerald-50">Vesikuler</button>
-          <button onclick="playAus('wheeze','Wheezing (Mengi)')" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-emerald-50">Wheezing</button>
-          <button onclick="playAus('crackles','Crackles / Ronkhi Basah')" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-emerald-50">Crackles</button>
-          <button onclick="playAus('stridor','Stridor Inspirasi')" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-emerald-50">Stridor</button>
-          <button onclick="playAus('bowel','Bising Usus Normal')" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-emerald-50">Bising Usus</button>
-        </div>
-        <!-- Uploader MP3/WAV Asli -->
-        <div class="p-4 rounded-2xl border border-dashed border-sky-400 bg-sky-50/60 dark:bg-sky-900/20 space-y-2">
-          <strong class="text-xs text-sky-900 dark:text-sky-200">🎧 Muat Rekaman Audio Klinis Asli (MP3 / WAV)</strong>
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="mp3-key" class="px-3 py-1.5 rounded-lg text-xs border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800">
-              <option value="s1s2">S1-S2 (Jantung Normal)</option>
-              <option value="s3">S3 Gallop</option>
-              <option value="murmur">Murmur Sistolik</option>
-              <option value="ves">Vesikuler (Paru Normal)</option>
-              <option value="wheeze">Wheezing</option>
-              <option value="crackles">Crackles / Ronkhi Basah</option>
-              <option value="stridor">Stridor</option>
-              <option value="bowel">Bising Usus</option>
-            </select>
-            <input type="file" id="mp3-file" accept="audio/*" onchange="attachRealAudio(event)" class="text-xs" />
-            <span id="mp3-msg" class="text-xs font-bold text-emerald-600"></span>
+        <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 items-center">
+          <!-- Peta Titik Auskultasi Tubuh -->
+          <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex flex-col items-center">
+            <svg viewBox="0 0 140 180" class="w-36 h-48">
+              <!-- Siluet Kepala & Toraks-Abdomen -->
+              <circle cx="70" cy="24" r="16" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+              <path d="M40 48 Q70 40 100 48 L108 125 L94 170 L46 170 L32 125 Z" fill="#e2e8f0" stroke="#64748b" stroke-width="1.5"/>
+              <!-- Paru -->
+              <ellipse cx="54" cy="76" rx="14" ry="22" fill="#bae6fd" fill-opacity="0.7" stroke="#0284c7" stroke-dasharray="3 2"/>
+              <ellipse cx="86" cy="76" rx="14" ry="22" fill="#bae6fd" fill-opacity="0.7" stroke="#0284c7" stroke-dasharray="3 2"/>
+              <!-- Jantung -->
+              <circle cx="76" cy="84" r="9" fill="#fecaca" stroke="#dc2626"/>
+              <!-- Titik Interaktif -->
+              <circle id="aus-dot-heart" cx="76" cy="84" r="5" fill="#dc2626" class="cursor-pointer" onclick="playAus('s1s2','S1-S2 (Jantung Normal)')"/>
+              <circle id="aus-dot-lung" cx="52" cy="78" r="5" fill="#0284c7" class="cursor-pointer" onclick="playAus('ves','Vesikuler (Paru Normal)')"/>
+              <circle id="aus-dot-trachea" cx="70" cy="48" r="5" fill="#d97706" class="cursor-pointer" onclick="playAus('stridor','Stridor Inspirasi')"/>
+              <circle id="aus-dot-abdo" cx="70" cy="138" r="5" fill="#059669" class="cursor-pointer" onclick="playAus('bowel','Bising Usus Normal')"/>
+            </svg>
+            <span id="s6-loc" class="text-[11px] font-bold text-slate-600 dark:text-slate-300 mt-1 text-center">Peta: Jantung, Paru, Trakea, Usus</span>
+          </div>
+          <div class="space-y-3">
+            <div id="s6-status" class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
+              Pilih jenis suara di bawah untuk mulai mendengarkan.
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="playAus('s1s2','S1-S2 (Jantung Normal)')" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-emerald-50">S1-S2</button>
+              <button onclick="playAus('s3','S3 Gallop')" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-emerald-50">S3 Gallop</button>
+              <button onclick="playAus('murmur','Murmur Sistolik')" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-emerald-50">Murmur</button>
+              <button onclick="playAus('ves','Vesikuler (Paru Normal)')" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-emerald-50">Vesikuler</button>
+              <button onclick="playAus('wheeze','Wheezing (Mengi)')" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-emerald-50">Wheezing</button>
+              <button onclick="playAus('crackles','Crackles / Ronkhi Basah')" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-emerald-50">Crackles</button>
+              <button onclick="playAus('stridor','Stridor Inspirasi')" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-emerald-50">Stridor</button>
+              <button onclick="playAus('bowel','Bising Usus Normal')" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 hover:bg-emerald-50">Bising Usus</button>
+            </div>
+            <div id="s6-info" class="p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200 text-xs leading-relaxed text-sky-900 dark:text-sky-200">
+              <strong>Penjelasan Klinis:</strong> Pilih salah satu tombol suara di atas untuk melihat makna klinis, contoh penyakit, dan lokasi auskultasinya.
+            </div>
           </div>
         </div>
       </div>
@@ -412,69 +474,212 @@
             </svg>
             <div class="font-extrabold text-rose-600 mt-2">%TBSA: <span id="s7-pct">0</span>%</div>
           </div>
-          <div class="space-y-3">
-            <label class="block text-xs font-bold">Berat Badan (kg)</label>
-            <input type="number" id="s7-bb" value="60" oninput="calcS7()" class="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" />
-            <div id="s7-out" class="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 text-xs"></div>
-            <button onclick="document.querySelectorAll('.burn-part').forEach(x=>x.classList.remove('burned'));document.getElementById('s7-pct').textContent='0';calcS7();" class="px-4 py-2 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700">Reset Area</button>
+          <div class="space-y-3 text-xs">
+            <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2">
+              <label class="font-bold block">Berat Badan Pasien (kg)</label>
+              <input id="s7-bb" type="number" value="60" oninput="calcS7()" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm font-bold" />
+              <div id="s7-out" class="p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 text-amber-900 dark:text-amber-200 leading-relaxed">
+                Total RL 24 jam: <strong>0 mL</strong> • 8 jam pertama: <strong>0 mL</strong> • 16 jam berikutnya: <strong>0 mL</strong>
+              </div>
+            </div>
+            <p class="text-slate-500 leading-relaxed"><strong>Cara Pakai:</strong> Klik bagian tubuh pada diagram depan/belakang yang mengalami luka bakar untuk menghitung total %TBSA dan kebutuhan cairan resusitasi Parkland (4 mL × BB × %TBSA).</p>
           </div>
         </div>
       </div>
 
-      <!-- SIM 4: LUKA 4-FASE -->
-      <div id="sim4" class="card-ui p-5 sim-pane hidden space-y-3">
-        <h3 class="font-extrabold text-base">4. Perawatan Luka 4-Fase (Moist Wound Healing &amp; TIME)</h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-          <div class="p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200"><strong class="text-rose-700">1. Hemostasis</strong><p class="mt-1">Vasokonstriksi &amp; pembentukan bekuan darah (menit pertama).</p></div>
-          <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200"><strong class="text-amber-700">2. Inflamasi</strong><p class="mt-1">Pembersihan debris &amp; bakteri oleh makrofag (hari 1–4).</p></div>
-          <div class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200"><strong class="text-emerald-700">3. Proliferasi</strong><p class="mt-1">Granulasi merah segar &amp; epitelisasi (hari 4–21).</p></div>
-          <div class="p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200"><strong class="text-sky-700">4. Maturasi</strong><p class="mt-1">Remodeling kolagen &amp; penguatan jaringan parut.</p></div>
+      <!-- SIM 4: LUKA 4-FASE (PENAMPANG KULIT BERLAPIS) -->
+      <div id="sim4" class="card-ui p-5 sim-pane hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-extrabold text-base">4. Perawatan Luka 4-Fase (Penampang Kulit Dalam)</h3>
+            <p class="text-xs text-slate-500">Klik setiap fase untuk melihat perubahan lapisan kulit (Epidermis, Dermis, Subkutan, &amp; Pembuluh Darah).</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="s4-btns">
+            <button onclick="setWoundPhase(0,this)" class="px-3 py-1.5 rounded-full text-xs font-bold bg-rose-600 text-white">1. Hemostasis</button>
+            <button onclick="setWoundPhase(1,this)" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700">2. Inflamasi</button>
+            <button onclick="setWoundPhase(2,this)" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700">3. Proliferasi</button>
+            <button onclick="setWoundPhase(3,this)" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700">4. Maturasi</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-4 items-center">
+          <div class="p-3 rounded-2xl bg-slate-950 border border-slate-700 flex flex-col items-center">
+            <canvas id="cv-wound" class="w-full rounded-xl bg-slate-950 border border-slate-800" style="height:155px;"></canvas>
+            <span id="wound-badge" class="text-[11px] font-bold text-rose-400 mt-1.5">Fase 1: Hemostasis (Real-Time)</span>
+          </div>
+          <div id="wound-detail" class="p-4 rounded-2xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200 text-xs leading-relaxed space-y-1.5">
+            <p><strong class="text-sm text-rose-800 dark:text-rose-200">1. Fase Hemostasis (Menit Pertama – Jam Awal)</strong></p>
+            <p><strong>Yang Terjadi:</strong> Pembuluh darah menyempit (vasokonstriksi) dan trombosit membentuk bekuan fibrin untuk menghentikan perdarahan di dermis &amp; subkutan.</p>
+            <p><strong>Contoh Luka:</strong> Luka sayat tajam (<em>vulnus scissum</em>), luka tusuk, atau insisi pasca operasi.</p>
+            <p><strong>Penanganan:</strong> Tekan langsung dengan kasa steril, bersihkan lembut dengan NaCl 0,9%, &amp; balut untuk melindungi bekuan.</p>
+          </div>
         </div>
       </div>
 
       <!-- SIM 5: CUCI TANGAN WHO -->
-      <div id="sim5" class="card-ui p-5 sim-pane hidden space-y-3">
-        <h3 class="font-extrabold text-base">5. 6 Langkah Cuci Tangan WHO &amp; Timer</h3>
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><strong>1. Telapak</strong> — Gosok memutar kedua telapak tangan.</div>
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><strong>2. Punggung</strong> — Gosok punggung tangan bergantian.</div>
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><strong>3. Sela Jari</strong> — Kaitkan jari di antara sela.</div>
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><strong>4. Buku Jari</strong> — Kunci jari &amp; gosok bergantian.</div>
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><strong>5. Ibu Jari</strong> — Putar ibu jari dalam genggaman.</div>
-          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><strong>6. Ujung Jari</strong> — Putar ujung jari di telapak.</div>
+      <div id="sim5" class="card-ui p-5 sim-pane hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-extrabold text-base">5. 6 Langkah Cuci Tangan WHO &amp; Timer</h3>
+            <p class="text-xs text-slate-500">Klik setiap langkah atau jalankan Auto-Play untuk melihat animasi gerakan tangan &amp; busa sabun.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="startS5(20)" class="px-3.5 py-1.5 rounded-full bg-emerald-600 text-white text-xs font-bold">Handrub (20 dtk)</button>
+            <button onclick="startS5(40)" class="px-3.5 py-1.5 rounded-full bg-sky-600 text-white text-xs font-bold">Sabun (40 dtk)</button>
+            <button id="btn-hand-auto" onclick="toggleHandAuto()" class="px-3.5 py-1.5 rounded-full bg-amber-500 text-white text-xs font-bold">▶ Auto 6 Langkah</button>
+            <span id="s5-tmr" class="font-extrabold text-base text-emerald-600">00:00</span>
+          </div>
         </div>
-        <div class="flex items-center gap-3">
-          <button onclick="startS5(20)" class="px-4 py-2 rounded-full bg-emerald-600 text-white text-xs font-bold">Timer Handrub (20 dtk)</button>
-          <button onclick="startS5(40)" class="px-4 py-2 rounded-full bg-sky-600 text-white text-xs font-bold">Timer Sabun (40 dtk)</button>
-          <span id="s5-tmr" class="font-extrabold text-lg text-emerald-600">00:00</span>
+        <div class="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4 items-center">
+          <div class="p-3 rounded-2xl bg-slate-950 border border-slate-700 flex flex-col items-center">
+            <svg viewBox="0 0 140 130" class="w-40 h-36">
+              <!-- Tangan Belakang -->
+              <g id="hand-left" style="transform-origin: 70px 68px;">
+                <rect x="44" y="46" width="52" height="54" rx="16" fill="#fed7aa" stroke="#ea580c" stroke-width="2"/>
+                <rect x="48" y="20" width="9" height="28" rx="4.5" fill="#fed7aa" stroke="#ea580c" stroke-width="1.5"/>
+                <rect x="60" y="14" width="9" height="34" rx="4.5" fill="#fed7aa" stroke="#ea580c" stroke-width="1.5"/>
+                <rect x="72" y="16" width="9" height="32" rx="4.5" fill="#fed7aa" stroke="#ea580c" stroke-width="1.5"/>
+                <rect x="84" y="24" width="8" height="24" rx="4" fill="#fed7aa" stroke="#ea580c" stroke-width="1.5"/>
+                <rect x="30" y="56" width="16" height="10" rx="5" fill="#fed7aa" stroke="#ea580c" stroke-width="1.5" transform="rotate(-25 38 61)"/>
+              </g>
+              <!-- Tangan Depan / Penggosok (Animasi Real-Time) -->
+              <g id="hand-right" style="transform-origin: 70px 68px;">
+                <rect x="48" y="50" width="44" height="44" rx="14" fill="#ffedd5" fill-opacity="0.72" stroke="#f97316" stroke-width="1.8" stroke-dasharray="4 2"/>
+              </g>
+              <!-- Gelembung Sabun / Handrub -->
+              <circle id="soap-b1" cx="55" cy="60" r="4" fill="#38bdf8" fill-opacity="0.65"/>
+              <circle id="soap-b2" cx="82" cy="52" r="5" fill="#bae6fd" fill-opacity="0.7"/>
+              <circle id="soap-b3" cx="68" cy="78" r="3.5" fill="#e0f2fe" fill-opacity="0.75"/>
+              <!-- Sorotan Fokus Langkah -->
+              <circle id="hand-focus" cx="70" cy="72" r="18" fill="#10b981" fill-opacity="0.28" stroke="#10b981" stroke-width="2.5" style="transition: all 0.25s ease;"/>
+            </svg>
+            <span id="hand-step-lbl" class="text-[11px] font-bold text-emerald-400 mt-1">Langkah 1: Telapak</span>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-xs">
+            <button onclick="setHandStep(1)" class="text-left p-3 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-300"><strong>1. Telapak</strong><p class="mt-0.5 text-slate-600 dark:text-slate-300">Gosok memutar kedua telapak tangan.</p></button>
+            <button onclick="setHandStep(2)" class="text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><strong>2. Punggung</strong><p class="mt-0.5 text-slate-600 dark:text-slate-300">Gosok punggung tangan bergantian.</p></button>
+            <button onclick="setHandStep(3)" class="text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><strong>3. Sela Jari</strong><p class="mt-0.5 text-slate-600 dark:text-slate-300">Kaitkan jari di antara sela jari.</p></button>
+            <button onclick="setHandStep(4)" class="text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><strong>4. Buku Jari</strong><p class="mt-0.5 text-slate-600 dark:text-slate-300">Kunci jari &amp; gosok bergantian.</p></button>
+            <button onclick="setHandStep(5)" class="text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><strong>5. Ibu Jari</strong><p class="mt-0.5 text-slate-600 dark:text-slate-300">Putar ibu jari dalam genggaman.</p></button>
+            <button onclick="setHandStep(6)" class="text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"><strong>6. Ujung Jari</strong><p class="mt-0.5 text-slate-600 dark:text-slate-300">Putar ujung jari di telapak tangan.</p></button>
+          </div>
         </div>
       </div>
 
       <!-- SIM 8: INFUS / WSD -->
-      <div id="sim8" class="card-ui p-5 sim-pane hidden space-y-3">
-        <h3 class="font-extrabold text-base">8. Monitoring Infus &amp; Sistem Drainase WSD</h3>
-        <div class="p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200 text-xs space-y-1">
-          <p>• <strong>Undulasi normal</strong> pada water seal chamber mengikuti irama napas.</p>
-          <p>• <strong>Bubbling kontinu</strong> menandakan kemungkinan kebocoran udara (air leak).</p>
-          <p>• Selalu jaga botol WSD <strong>lebih rendah dari dada pasien</strong> dan hindari klem selang saat transport.</p>
+      <div id="sim8" class="card-ui p-5 sim-pane hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-extrabold text-base">8. Monitoring Infus Nyata &amp; Sistem Drainase WSD</h3>
+            <p class="text-xs text-slate-500">Atur kecepatan tetesan infus (TPM), jenis cairan, dan simulasi status WSD.</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-[11px] font-bold">Infus + Water Seal Chamber</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-[190px_1fr] gap-4 items-center">
+          <!-- Visual Botol Infus + Tetesan Animasi -->
+          <div class="p-3 rounded-2xl bg-slate-950 border border-slate-700 flex flex-col items-center">
+            <svg viewBox="0 0 100 150" class="w-28 h-40">
+              <rect x="24" y="10" width="52" height="74" rx="12" fill="#e0f2fe" fill-opacity="0.18" stroke="#38bdf8" stroke-width="2"/>
+              <rect id="infus-liq" x="26" y="34" width="48" height="48" rx="10" fill="#38bdf8" fill-opacity="0.58"/>
+              <text id="infus-lbl-svg" x="50" y="62" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">NaCl 0,9%</text>
+              <rect x="42" y="84" width="16" height="26" rx="4" fill="#94a3b8" fill-opacity="0.35" stroke="#cbd5e1" stroke-width="1.5"/>
+              <line x1="50" y1="110" x2="50" y2="142" stroke="#cbd5e1" stroke-width="2.5"/>
+              <circle id="infus-drop" cx="50" cy="92" r="3.5" fill="#38bdf8"/>
+            </svg>
+            <span id="infus-status-lbl" class="text-[11px] font-mono text-sky-400 font-bold">20 TPM (Normal)</span>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                <label class="font-bold block">Jenis Cairan Infus</label>
+                <select id="s8-fluid" onchange="updInfusSim()" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5">
+                  <option value="NaCl 0,9%|#38bdf8|Isotonik untuk resusitasi &amp; hidrasi umum.">NaCl 0,9% (Isotonik)</option>
+                  <option value="RL|#34d399|Isotonik pilihan utama untuk luka bakar &amp; dehidrasi.">Ringer Laktat (RL)</option>
+                  <option value="D5%|#fbbf24|Mengandung dekstrosa untuk koreksi hipoglikemia ringan.">Dextrose 5% (D5%)</option>
+                </select>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                <div class="flex justify-between font-bold"><span>Kecepatan (TPM)</span><strong id="s8-tpm-val" class="text-sky-600">20</strong></div>
+                <input id="s8-tpm" type="range" min="10" max="60" value="20" oninput="updInfusSim()" class="w-full accent-sky-600" />
+              </div>
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-950 border border-slate-700 text-sky-300 font-mono space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-slate-400">Simulasi Water Seal Chamber (WSD)</span>
+                <select id="s8-wsd-mode" onchange="updInfusSim()" class="rounded bg-slate-800 text-[10px] px-2 py-0.5 text-white border border-slate-600">
+                  <option value="normal">Normal (Undulasi)</option>
+                  <option value="leak">Kebocoran (Bubbling)</option>
+                </select>
+              </div>
+              <canvas id="cv-wsd" class="w-full rounded-xl bg-slate-900 border border-slate-800" style="height:70px;"></canvas>
+              <div id="s8-wsd-txt" class="text-[11px] text-emerald-400">● Normal: cairan naik-turun perlahan mengikuti inspirasi &amp; ekspirasi.</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200 space-y-1 leading-relaxed">
+              <p id="s8-fluid-desc"><strong>Infus:</strong> NaCl 0,9% — Isotonik untuk resusitasi &amp; hidrasi umum.</p>
+              <p><strong>Penyakit / Komplikasi:</strong> <em>Flebitis</em> (merah, nyeri, bengkak di jalur IV → cabut &amp; pindah), <em>Pneumotoraks / Efusi Pleura</em> (pasang WSD; jaga botol lebih rendah dari dada).</p>
+            </div>
+          </div>
         </div>
       </div>
 
       <!-- SIM 9: PARTOGRAF & CTG -->
       <div id="sim9" class="card-ui p-5 sim-pane hidden space-y-3">
-        <h3 class="font-extrabold text-base">9. Pemantauan Partograf &amp; CTG Janin</h3>
-        <div class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 text-xs space-y-1">
-          <p>• <strong>DJJ Normal:</strong> 110–160 bpm dengan variabilitas moderat (6–25 bpm).</p>
-          <p>• <strong>Waspada Late Deceleration:</strong> tanda hipoksia janin / insufisiensi uteroplasenta — miringkan ibu ke kiri &amp; lapor segera.</p>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-extrabold text-base">9. Pemantauan Partograf &amp; CTG / DJJ Janin</h3>
+            <p class="text-xs text-slate-500">Pilih kondisi klinis janin untuk melihat perubahan pola grafik DJJ secara real-time.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="s9-btns">
+            <button onclick="setCTGMode('normal',this)" class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white">Normal (138)</button>
+            <button onclick="setCTGMode('tachy',this)" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700">Takikardia (172)</button>
+            <button onclick="setCTGMode('brady',this)" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700">Bradikardia (96)</button>
+            <button onclick="setCTGMode('late',this)" class="px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700">Late Decel (Gawat)</button>
+          </div>
+        </div>
+        <canvas id="cv-ctg" class="w-full rounded-xl bg-slate-950 border border-slate-700" style="height:130px;"></canvas>
+        <div id="s9-info" class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 text-xs space-y-1.5 leading-relaxed">
+          <p><strong>DJJ Normal (110–160 bpm):</strong> Variabilitas moderat (6–25 bpm), menandakan oksigenasi janin baik.</p>
+          <p><strong>Partograf:</strong> Mulai dicatat pada Kala I Fase Aktif (pembukaan ≥4 cm). Jika grafik melewati <em>garis waspada</em>, evaluasi kemajuan persalinan &amp; rujuk.</p>
         </div>
       </div>
 
       <!-- SIM 10: HEMODIALISIS -->
       <div id="sim10" class="card-ui p-5 sim-pane hidden space-y-3">
-        <h3 class="font-extrabold text-base">10. Keselamatan Hemodialisis &amp; AV Shunt</h3>
-        <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 text-xs space-y-1">
-          <p>• Raba <strong>thrill</strong> (getaran) dan dengarkan <strong>bruit</strong> pada lengan AV Shunt (Cimino).</p>
-          <p>• <strong>LARANGAN MUTLAK:</strong> dilarang ukur tekanan darah, ambil darah vena, atau pasang infus pada lengan AV Shunt.</p>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-extrabold text-base">10. Keselamatan Hemodialisis &amp; AV Shunt</h3>
+            <p class="text-xs text-slate-500">Simulasi sirkuit ekstrakorporeal dializer &amp; pengaturan laju aliran darah (Qb).</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="font-bold">Qb (mL/mnt):</span>
+            <input id="s10-qb" type="range" min="150" max="350" value="250" oninput="document.getElementById('s10-qb-val').textContent=this.value" class="w-24 accent-rose-600" />
+            <strong id="s10-qb-val" class="text-rose-600">250</strong>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-[240px_1fr] gap-4 items-center">
+          <div class="p-3 rounded-2xl bg-slate-950 border border-slate-700 flex flex-col items-center">
+            <svg viewBox="0 0 180 120" class="w-52 h-36">
+              <!-- Lengan AV Shunt -->
+              <rect x="8" y="42" width="30" height="46" rx="10" fill="#fed7aa" stroke="#ea580c" stroke-width="1.5"/>
+              <text x="23" y="68" text-anchor="middle" fill="#7c2d12" font-size="7" font-weight="bold">AV Shunt</text>
+              <!-- Mesin Dializer -->
+              <rect x="74" y="16" width="38" height="86" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+              <rect x="80" y="24" width="26" height="70" rx="6" fill="#0ea5e9" fill-opacity="0.35"/>
+              <text x="93" y="62" text-anchor="middle" fill="#e0f2fe" font-size="7" font-weight="bold">Dializer</text>
+              <!-- Selang Arteri (Merah) & Vena (Biru) -->
+              <path d="M38 50 L74 34" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>
+              <path d="M112 82 L152 68" stroke="#3b82f6" stroke-width="4" stroke-linecap="round"/>
+              <text x="52" y="34" fill="#fca5a5" font-size="7" font-weight="bold">Arteri</text>
+              <text x="130" y="92" fill="#93c5fd" font-size="7" font-weight="bold">Vena</text>
+              <!-- Partikel Darah Animasi -->
+              <circle id="hd-blood" cx="93" cy="28" r="4.5" fill="#ef4444"/>
+            </svg>
+            <span class="text-[10px] font-mono text-rose-400">Aliran Sirkuit Aktif</span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 text-xs space-y-1.5 leading-relaxed">
+            <p><strong>Penyakit Utama:</strong> <em>Gagal Ginjal Kronik (CKD Stage 5)</em> — ginjal tidak mampu membuang ureum, kreatinin, &amp; kelebihan cairan.</p>
+            <p><strong>Perawatan AV Shunt (Cimino):</strong> Raba <em>thrill</em> (getaran halus) &amp; dengarkan <em>bruit</em> tiap shift. <strong>DILARANG</strong> ukur TD, ambil darah, atau pasang infus pada lengan AV Shunt.</p>
+            <p><strong>Komplikasi Akut:</strong> <em>Hipotensi intradialisis</em> (pusing, kram, keringat dingin → turunkan UF rate), <em>Disequilibrium Syndrome</em> (sakit kepala hebat/mual saat HD pertama).</p>
+          </div>
         </div>
       </div>
     </section>
@@ -532,6 +737,7 @@
             </label>
           </div>
           <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 font-extrabold text-emerald-700 text-sm" id="c-infus-res">21 TPM</div>
+          <p class="text-[11px] text-slate-500"><strong>Penjelasan:</strong> Gunakan faktor tetes 60 untuk anak/mikrodrip, dan 20 atau 15 untuk dewasa/makrodrip.</p>
         </div>
 
         <!-- 2. Dosis Obat -->
@@ -555,6 +761,7 @@
             </label>
           </div>
           <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 font-extrabold text-emerald-700 text-sm" id="c-dosis-res">300 mg = 6.0 mL</div>
+          <p class="text-[11px] text-slate-500"><strong>Penjelasan:</strong> Pastikan selalu <em>double-check</em> untuk obat anak &amp; obat <em>High-Alert</em>.</p>
         </div>
 
         <!-- 3. GCS -->
@@ -578,6 +785,7 @@
             </label>
           </div>
           <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 font-extrabold text-emerald-700 text-sm" id="c-gcs-res">GCS: 15 (Ringan)</div>
+          <p class="text-[11px] text-slate-500"><strong>Penjelasan:</strong> Skor 13–15 Ringan, 9–12 Sedang, ≤8 Berat (pertimbangkan proteksi jalan napas).</p>
         </div>
 
         <!-- 4. Parkland Bakar -->
@@ -597,6 +805,7 @@
             </label>
           </div>
           <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 font-extrabold text-emerald-700 text-xs" id="c-park-res">Total: 4.800 mL (8j I: 2.400 mL)</div>
+          <p class="text-[11px] text-slate-500"><strong>Penjelasan:</strong> Separuh total cairan diberikan pada 8 jam pertama terhitung sejak <em>waktu kejadian</em>.</p>
         </div>
 
         <!-- 5. IMT -->
@@ -616,6 +825,7 @@
             </label>
           </div>
           <div class="p-2.5 rounded-xl bg-sky-50 dark:bg-sky-900/20 font-extrabold text-sky-700 text-sm">IMT: <span id="c-imt-res">23.9</span> (<span id="c-imt-kat">Normal</span>)</div>
+          <p class="text-[11px] text-slate-500"><strong>Penjelasan:</strong> Normal 18,5–24,9; Kurus &lt;18,5; Overweight 25–29,9; Obesitas ≥30.</p>
         </div>
 
         <!-- 6. MAP -->
@@ -635,6 +845,7 @@
             </label>
           </div>
           <div class="p-2.5 rounded-xl bg-sky-50 dark:bg-sky-900/20 font-extrabold text-sky-700 text-sm" id="c-map-res">MAP: 90 mmHg</div>
+          <p class="text-[11px] text-slate-500"><strong>Penjelasan:</strong> Target MAP ≥65 mmHg dibutuhkan untuk menjaga perfusi organ vital (ginjal &amp; otak).</p>
         </div>
 
         <!-- 7. CrCl -->
@@ -658,6 +869,7 @@
             </label>
           </div>
           <div class="p-2.5 rounded-xl bg-sky-50 dark:bg-sky-900/20 font-extrabold text-sky-700 text-sm" id="c-cr-res">CrCl: 62.5 mL/min</div>
+          <p class="text-[11px] text-slate-500"><strong>Penjelasan:</strong> Menilai fungsi filtrasi ginjal untuk penyesuaian dosis obat (kalikan 0,85 untuk wanita).</p>
         </div>
 
         <!-- 8. AGD -->
@@ -677,6 +889,7 @@
             </label>
           </div>
           <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-900/20 font-extrabold text-amber-700 text-xs" id="c-agd-res">Asidosis Respiratorik</div>
+          <p class="text-[11px] text-slate-500"><strong>Penjelasan:</strong> Metode ROME: jika pH &amp; PaCO₂ berlawanan arah → Respiratorik; searah dengan HCO₃⁻ → Metabolik.</p>
         </div>
 
         <!-- 9. Holliday-Segar -->
@@ -690,6 +903,7 @@
             <input id="c-hs-bb" type="number" value="15" oninput="calcHS()" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1.5" />
           </label>
           <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 font-extrabold text-emerald-700 text-sm" id="c-hs-res">1250 mL / 24j</div>
+          <p class="text-[11px] text-slate-500"><strong>Penjelasan:</strong> 10 kg I × 100 mL, 10 kg II × 50 mL, dan setiap kg selanjutnya × 20 mL/hari.</p>
         </div>
 
         <!-- 10. Skala Morse / Braden -->
@@ -708,6 +922,7 @@
             </select>
           </label>
           <div class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-900/20 font-extrabold text-rose-700 text-xs" id="c-mb-res">Risiko Jatuh Tinggi</div>
+          <p class="text-[11px] text-slate-500"><strong>Penjelasan:</strong> Pasien Morse ≥45 wajib pasang gelang risiko jatuh kuning, pengaman bed, &amp; edukasi keluarga.</p>
         </div>
       </div>
     </section>
@@ -736,6 +951,30 @@
       </div>
     </section>
       </main>
+    </div>
+  </div>
+
+  <!-- FOOTER NAMA PEMBUAT -->
+  <footer class="max-w-[1440px] mx-auto px-4 mt-10 pb-8 text-center text-xs text-slate-500 dark:text-slate-400">
+    <div class="border-t border-slate-200 dark:border-slate-800 pt-5">
+      <strong>Modul Keperawatan V6</strong> • Media Pembelajaran &amp; Simulasi Klinis • Pembuat: <strong class="text-slate-800 dark:text-slate-200">M Firman Hadi P</strong>
+    </div>
+  </footer>
+
+  <!-- MODAL: PERINGATAN & DISCLAIMER (MUNCUL OTOMATIS SAAT DIBUKA) -->
+  <div id="modal-disclaimer" class="modal-bg open" onclick="if(event.target===this)closeDisclaimer()">
+    <div class="card-ui max-w-md w-full p-6 text-center space-y-4">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl">⚠️</div>
+      <div class="space-y-2">
+        <h3 class="font-extrabold text-lg">Peringatan &amp; Disclaimer Edukasi</h3>
+        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+          <strong>Modul Keperawatan V6</strong> dibuat <strong>khusus sebagai media pembelajaran dan simulasi</strong>. Aplikasi ini <strong>BUKAN</strong> pengganti SPO rumah sakit, pertimbangan klinis profesional, maupun instruksi dokter penanggung jawab (DPJP) pada pasien nyata.
+        </p>
+      </div>
+      <div class="text-[11px] text-slate-400">Pembuat: <strong class="text-slate-600 dark:text-slate-200">M Firman Hadi P</strong></div>
+      <button onclick="closeDisclaimer()" class="w-full py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">
+        Saya Mengerti &amp; Lanjutkan Belajar
+      </button>
     </div>
   </div>
 
@@ -1287,7 +1526,7 @@
     // 4. SIMULATOR & WEB AUDIO (ICU, RJP, AUSKULTASI + MP3, RULE OF 9s)
     // =========================================================================
     let audioCtx = null, s1AudioOn = false, s1Frozen = false, s1Rhy = 'NSR', s1HR = 76, s1Sp = 98, s1RR = 16;
-    let gTime = 0, s1SweepX = 0;
+    let gTime = 0, s1SweepX = 0, s1BeepTimer = null, ventAudioOn = false, ventTimer = null;
     function ensureAudio() {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
@@ -1349,8 +1588,47 @@
     }
     function toggleS1Audio() {
       ensureAudio(); s1AudioOn = !s1AudioOn;
-      document.getElementById('s1-aud-btn').textContent = s1AudioOn ? '🔊 Audio Aktif' : '▶ Aktifkan Audio';
-      if (s1AudioOn) playTone(880, 0.08);
+      document.getElementById('s1-aud-btn').textContent = s1AudioOn ? '🔊 Audio Aktif' : '▶ Aktifkan Audio Monitor';
+      if (s1BeepTimer) { clearTimeout(s1BeepTimer); s1BeepTimer = null; }
+      if (s1AudioOn) runS1BeepLoop();
+    }
+    function runS1BeepLoop() {
+      if (!s1AudioOn) return;
+      ensureAudio();
+      if (s1Rhy === 'ASY') {
+        // Alarm flatline kontinu khas ICU
+        playTone(620, 0.35, 'sine', 0.25);
+        s1BeepTimer = setTimeout(runS1BeepLoop, 450);
+        return;
+      }
+      if (s1Rhy === 'VF' || s1Rhy === 'VT') {
+        // Alarm prioritas tinggi (IEC 60601-1-8)
+        playTone(960, 0.12, 'sawtooth', 0.2);
+        setTimeout(() => playTone(760, 0.12, 'sawtooth', 0.2), 140);
+        s1BeepTimer = setTimeout(runS1BeepLoop, 520);
+        return;
+      }
+      // SpO2 pitch mapping: 100% ~ 980Hz, turun mengikuti saturasi
+      const pitch = Math.max(380, Math.min(1020, 380 + (s1Sp - 60) * 15));
+      playTone(pitch, 0.085, 'sine', 0.24);
+      const bpm = Math.max(30, Math.min(180, s1HR || 75));
+      const jitter = s1Rhy === 'AF' ? (Math.random() * 0.45 + 0.75) : 1;
+      s1BeepTimer = setTimeout(runS1BeepLoop, (60000 / bpm) * jitter);
+    }
+    function toggleVentAudio() {
+      ensureAudio(); ventAudioOn = !ventAudioOn;
+      const b = document.getElementById('v-aud-btn');
+      if (b) b.textContent = ventAudioOn ? '🔊 Suara Napas Aktif' : '▶ Aktifkan Suara Napas';
+      if (ventTimer) { clearInterval(ventTimer); ventTimer = null; }
+      if (ventAudioOn) {
+        const beat = () => {
+          if (!ventAudioOn) return;
+          playNoise(0.55, 420, 1.3, 0.16);
+        };
+        beat();
+        const rr = +(document.getElementById('v-rr')?.value || 14);
+        ventTimer = setInterval(beat, Math.max(1500, Math.round(60000 / rr)));
+      }
     }
     function toggleS1Freeze() {
       s1Frozen = !s1Frozen;
@@ -1397,6 +1675,165 @@
         drawWave('Resp', '#fbbf24', 180, x => s1RR === 0 ? 0 : -Math.sin(x * 0.025 + gTime * (s1RR / 12)) * 12);
         ctx.fillStyle = '#05080f'; ctx.fillRect(s1SweepX - 8, 0, 16, h);
       }
+      // Animasi gelombang Ventilator (sim2)
+      const cvV = document.getElementById('cv-vent');
+      if (cvV && cvV.offsetParent !== null) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(200, Math.floor(cvV.getBoundingClientRect().width)), h = 120;
+        if (cvV.width !== w * dpr || cvV.height !== h * dpr) { cvV.width = w * dpr; cvV.height = h * dpr; }
+        const vctx = cvV.getContext('2d');
+        vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        vctx.clearRect(0, 0, w, h);
+        const vt = +(document.getElementById('v-vt')?.value || 420);
+        const rr = +(document.getElementById('v-rr')?.value || 14);
+        vctx.strokeStyle = '#38bdf8'; vctx.lineWidth = 2.2; vctx.beginPath();
+        for (let x = 0; x < w; x++) {
+          const ph = (x * 0.03 + gTime * (rr / 8)) % (Math.PI * 2);
+          const amp = (vt / 700) * 38;
+          const y = h / 2 - Math.sin(ph) * amp * (ph < Math.PI ? 1 : 0.45);
+          if (x === 0) vctx.moveTo(x, y); else vctx.lineTo(x, y);
+        }
+        vctx.stroke();
+        vctx.fillStyle = '#94a3b8'; vctx.font = 'bold 10px monospace';
+        vctx.fillText(`FLOW / PRESSURE — VT ${vt} mL • RR ${rr} x/m`, 10, 16);
+        const lungs = document.getElementById('vent-lungs');
+        const plbl = document.getElementById('vent-phase-lbl');
+        if (lungs) {
+          const br = Math.sin(gTime * (rr / 8));
+          const sc = 1 + (br > 0 ? br * 0.14 : br * 0.04);
+          lungs.style.transform = `scale(${sc.toFixed(3)})`;
+          if (plbl) plbl.textContent = br > 0 ? 'INSPIRASI (Mengembang)' : 'EKSPIRASI (Mengempis)';
+        }
+      }
+      // Animasi tetesan infus (sim8)
+      const drop = document.getElementById('infus-drop');
+      if (drop && drop.offsetParent !== null) {
+        const tpm = +(document.getElementById('s8-tpm')?.value || 20);
+        drop.setAttribute('cy', String(88 + ((gTime * (tpm * 1.6)) % 24)));
+      }
+      // Animasi aliran dializer (sim10)
+      const hdb = document.getElementById('hd-blood');
+      if (hdb && hdb.offsetParent !== null) {
+        const qb = +(document.getElementById('s10-qb')?.value || 250);
+        hdb.setAttribute('cy', String(26 + ((gTime * (qb / 8)) % 62)));
+      }
+      // Animasi Penampang Kulit Real-Time (sim4)
+      const cvWound = document.getElementById('cv-wound');
+      if (cvWound && cvWound.offsetParent !== null) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(200, Math.floor(cvWound.getBoundingClientRect().width)), h = 155;
+        if (cvWound.width !== w * dpr || cvWound.height !== h * dpr) { cvWound.width = w * dpr; cvWound.height = h * dpr; }
+        const ctx = cvWound.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        const p = window.woundPhase || 0;
+
+        // Lapisan Kulit (Epidermis, Dermis, Subkutan)
+        ctx.fillStyle = '#f59e0b'; ctx.fillRect(0, 22, w, 18); // Epidermis
+        ctx.fillStyle = '#fb923c'; ctx.fillRect(0, 40, w, 46); // Dermis
+        ctx.fillStyle = '#fde047'; ctx.fillRect(0, 86, w, 58); // Subkutan
+        ctx.fillStyle = '#1e293b'; ctx.font = 'bold 9px sans-serif';
+        ctx.fillText('Epidermis', 6, 34);
+        ctx.fillText('Dermis', 6, 62);
+        ctx.fillText('Subkutan', 6, 114);
+
+        // Pembuluh Darah Subkutan & Aliran Sel Darah Merah
+        ctx.strokeStyle = '#991b1b'; ctx.lineWidth = 10; ctx.beginPath();
+        ctx.moveTo(0, 118); ctx.quadraticCurveTo(w * 0.5, 110, w, 120); ctx.stroke();
+        ctx.fillStyle = '#ef4444';
+        for (let i = 0; i < 8; i++) {
+          const rx = ((i * (w / 7) + gTime * 48) % (w + 16)) - 8;
+          const ry = 117 + Math.sin(rx * 0.02) * 3;
+          ctx.beginPath(); ctx.arc(rx, ry, 3.2, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Celah & Isi Luka sesuai Fase
+        const cx = w * 0.56;
+        const openW = [38, 30, 18, 6][p];
+        const depth = [74, 62, 34, 10][p];
+        ctx.fillStyle = p === 3 ? '#cbd5e1' : p === 2 ? '#f43f5e' : p === 1 ? '#f59e0b' : '#7f1d1d';
+        ctx.beginPath();
+        ctx.moveTo(cx - openW, 22);
+        ctx.quadraticCurveTo(cx, 22 + depth * 1.4, cx + openW, 22);
+        ctx.closePath();
+        ctx.fill();
+
+        // Partikel Biologis Real-Time per Fase
+        for (let i = 0; i < 10; i++) {
+          const ang = gTime * 2.2 + i * 0.9;
+          const px = cx + Math.sin(ang) * (openW * 0.65);
+          const py = 26 + ((i * 7 + gTime * 14) % Math.max(8, depth - 6));
+          ctx.fillStyle = p === 0 ? '#fecaca' : p === 1 ? '#fef08a' : p === 2 ? '#fb7185' : '#e0f2fe';
+          ctx.beginPath(); ctx.arc(px, py, p === 3 ? 2 : 2.8, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Animasi Gerakan Tangan Cuci Tangan WHO (sim5)
+      const hR = document.getElementById('hand-right');
+      if (hR && hR.offsetParent !== null) {
+        const st = window.handStep || 1;
+        const dx = (st === 1 || st === 5 || st === 6) ? Math.sin(gTime * 7) * 6 : Math.sin(gTime * 9) * 10;
+        const dy = (st === 1 || st === 5 || st === 6) ? Math.cos(gTime * 7) * 5 : Math.sin(gTime * 4) * 3;
+        const rot = (st === 5) ? Math.sin(gTime * 8) * 12 : (st === 4 ? Math.sin(gTime * 8) * 6 : 0);
+        hR.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${rot.toFixed(1)}deg)`;
+        ['soap-b1','soap-b2','soap-b3'].forEach((id, idx) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.setAttribute('cx', String(58 + idx * 14 + Math.sin(gTime * 5 + idx) * 8));
+          el.setAttribute('cy', String(48 + idx * 12 + Math.cos(gTime * 6 + idx) * 6));
+        });
+      }
+      // Animasi undulasi WSD (sim8)
+      const cvW = document.getElementById('cv-wsd');
+      if (cvW && cvW.offsetParent !== null) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(180, Math.floor(cvW.getBoundingClientRect().width)), h = 80;
+        if (cvW.width !== w * dpr || cvW.height !== h * dpr) { cvW.width = w * dpr; cvW.height = h * dpr; }
+        const wctx = cvW.getContext('2d');
+        wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        wctx.clearRect(0, 0, w, h);
+        const leak = (document.getElementById('s8-wsd-mode')?.value === 'leak');
+        wctx.strokeStyle = leak ? '#f59e0b' : '#38bdf8'; wctx.lineWidth = 2; wctx.beginPath();
+        for (let x = 0; x < w; x++) {
+          const y = h / 2 + Math.sin(x * 0.04 + gTime * (leak ? 6 : 2.5)) * (leak ? 18 : 12);
+          if (x === 0) wctx.moveTo(x, y); else wctx.lineTo(x, y);
+        }
+        wctx.stroke();
+        if (leak) {
+          wctx.fillStyle = '#fbbf24';
+          for (let i = 0; i < 6; i++) {
+            const bx = 30 + ((i * 60 + gTime * 25) % (w - 40));
+            const by = h - 10 - ((gTime * 45 + i * 19) % (h - 20));
+            wctx.beginPath(); wctx.arc(bx, by, 3, 0, Math.PI * 2); wctx.fill();
+          }
+        }
+      }
+      // Animasi CTG Janin (sim9)
+      const cvC = document.getElementById('cv-ctg');
+      if (cvC && cvC.offsetParent !== null) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(200, Math.floor(cvC.getBoundingClientRect().width)), h = 110;
+        if (cvC.width !== w * dpr || cvC.height !== h * dpr) { cvC.width = w * dpr; cvC.height = h * dpr; }
+        const cctx = cvC.getContext('2d');
+        cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cctx.clearRect(0, 0, w, h);
+        const cm = window.ctgMode || 'normal';
+        const col = cm === 'normal' ? '#34d399' : cm === 'tachy' ? '#f59e0b' : '#ef4444';
+        const lbl = cm === 'normal' ? 'FHR / DJJ: 138 bpm — Normal' : cm === 'tachy' ? 'FHR / DJJ: 172 bpm — Takikardia' : cm === 'brady' ? 'FHR / DJJ: 96 bpm — Bradikardia' : 'FHR / DJJ: Late Deceleration — Gawat Janin!';
+        cctx.strokeStyle = col; cctx.lineWidth = 2.2; cctx.beginPath();
+        for (let x = 0; x < w; x++) {
+          let y = cm === 'tachy' ? 32 : cm === 'brady' ? 76 : 52;
+          y += Math.sin(x * 0.06 + gTime * 4) * 6 + Math.cos(x * 0.23 + gTime * 9) * 2.5;
+          if (cm === 'late') {
+            const ph = (x * 0.02 + gTime * 1.4) % (Math.PI * 2);
+            if (ph > 2.2 && ph < 4.0) y += Math.sin((ph - 2.2) * 1.7) * 28;
+          }
+          if (x === 0) cctx.moveTo(x, y); else cctx.lineTo(x, y);
+        }
+        cctx.stroke();
+        cctx.fillStyle = col; cctx.font = 'bold 10px monospace';
+        cctx.fillText(lbl, 10, 16);
+      }
       requestAnimationFrame(drawICU);
     }
 
@@ -1407,6 +1844,123 @@
       cprCount = (cprCount % 30) + 1;
       document.getElementById('cpr-count').textContent = cprCount + ' / 30';
       playTone(cprCount === 30 ? 520 : 940, 0.05, 'triangle', 0.25);
+      const bar = document.getElementById('cpr-bar');
+      const dtxt = document.getElementById('cpr-depth-txt');
+      const hands = document.getElementById('cpr-hands');
+      if (hands) hands.style.transform = 'translateY(14px)';
+      if (bar) {
+        bar.style.width = '90%';
+        if (dtxt) dtxt.textContent = 'Kompresi: 5.5 cm (Bagus!)';
+        setTimeout(() => {
+          bar.style.width = '0%';
+          if (hands) hands.style.transform = 'translateY(0px)';
+          if (dtxt) dtxt.textContent = 'Recoil Penuh (0 cm)';
+        }, 180);
+      }
+    }
+
+    window.woundPhase = 0;
+    function setWoundPhase(idx, btn) {
+      window.woundPhase = idx;
+      const data = [
+        {
+          badge: 'Fase 1: Hemostasis (Real-Time)',
+          badgeCls: 'text-[11px] font-bold text-rose-400 mt-1.5',
+          boxCls: 'p-4 rounded-2xl bg-rose-50 dark:bg-rose-900/20 border border-rose-200 text-xs leading-relaxed space-y-1.5',
+          html: '<p><strong class="text-sm text-rose-800 dark:text-rose-200">1. Fase Hemostasis (Menit Pertama – Jam Awal)</strong></p><p><strong>Yang Terjadi:</strong> Pembuluh darah menyempit (vasokonstriksi) dan trombosit membentuk bekuan fibrin untuk menghentikan perdarahan di dermis &amp; subkutan.</p><p><strong>Contoh Luka:</strong> Luka sayat tajam (<em>vulnus scissum</em>), luka tusuk, atau insisi pasca operasi.</p><p><strong>Penanganan:</strong> Tekan langsung dengan kasa steril, bersihkan lembut dengan NaCl 0,9%, &amp; balut untuk melindungi bekuan.</p>'
+        },
+        {
+          badge: 'Fase 2: Inflamasi (Real-Time)',
+          badgeCls: 'text-[11px] font-bold text-amber-400 mt-1.5',
+          boxCls: 'p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 text-xs leading-relaxed space-y-1.5',
+          html: '<p><strong class="text-sm text-amber-800 dark:text-amber-200">2. Fase Inflamasi (Hari 1 – Hari 4)</strong></p><p><strong>Yang Terjadi:</strong> Sel imun (neutrofil &amp; makrofag) bermigrasi ke dasar luka untuk membersihkan bakteri &amp; jaringan mati. Ditandai kemerahan, hangat, bengkak ringan.</p><p><strong>Contoh Luka:</strong> Luka lecet kotor, ulkus diabetikum awal, atau luka operasi hari ke-2.</p><p><strong>Penanganan:</strong> Irigasi NaCl 0,9%, jaga kelembapan seimbang, dan pantau tanda infeksi (pus, bau, demam).</p>'
+        },
+        {
+          badge: 'Fase 3: Proliferasi (Real-Time)',
+          badgeCls: 'text-[11px] font-bold text-pink-400 mt-1.5',
+          boxCls: 'p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 text-xs leading-relaxed space-y-1.5',
+          html: '<p><strong class="text-sm text-emerald-800 dark:text-emerald-200">3. Fase Proliferasi (Hari 4 – Minggu 3)</strong></p><p><strong>Yang Terjadi:</strong> Fibroblas membentuk jaringan granulasi merah terang, kapiler baru tumbuh (angiogenesis), dan tepi luka mulai menutup.</p><p><strong>Contoh Luka:</strong> Luka granulasi pasca debridemen atau luka dekubitus yang mulai membaik.</p><p><strong>Penanganan:</strong> Terapkan <em>Moist Wound Healing</em>, hindari H₂O₂ atau povidon pekat karena merusak sel baru.</p>'
+        },
+        {
+          badge: 'Fase 4: Maturasi (Real-Time)',
+          badgeCls: 'text-[11px] font-bold text-sky-400 mt-1.5',
+          boxCls: 'p-4 rounded-2xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200 text-xs leading-relaxed space-y-1.5',
+          html: '<p><strong class="text-sm text-sky-800 dark:text-sky-200">4. Fase Maturasi / Remodeling (Minggu 3 – Berbulan-bulan)</strong></p><p><strong>Yang Terjadi:</strong> Serat kolagen tersusun rapi memperkuat jaringan parut (skar) dan epitel kulit kembali menutup sempurna.</p><p><strong>Contoh Luka:</strong> Bekas jahitan operasi yang sudah kering dan mulai memudar.</p><p><strong>Penanganan:</strong> Jaga kelembapan kulit, lindungi dari gesekan &amp; sinar matahari langsung, serta dukung nutrisi tinggi protein.</p>'
+        }
+      ];
+      const d = data[idx] || data[0];
+      const badge = document.getElementById('wound-badge');
+      const detail = document.getElementById('wound-detail');
+      if (badge) { badge.textContent = d.badge; badge.className = d.badgeCls; }
+      if (detail) { detail.className = d.boxCls; detail.innerHTML = d.html; }
+      if (btn) {
+        document.querySelectorAll('#s4-btns button').forEach(b => b.className = 'px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700');
+        btn.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white';
+      }
+    }
+
+    window.handStep = 1;
+    let handAutoTimer = null;
+    function setHandStep(step) {
+      window.handStep = step;
+      const pos = { 1:[70,72,'Langkah 1: Telapak'], 2:[70,62,'Langkah 2: Punggung'], 3:[66,38,'Langkah 3: Sela Jari'], 4:[70,46,'Langkah 4: Buku Jari'], 5:[38,61,'Langkah 5: Ibu Jari'], 6:[70,22,'Langkah 6: Ujung Jari'] }[step];
+      if (!pos) return;
+      const f = document.getElementById('hand-focus');
+      if (f) { f.setAttribute('cx', pos[0]); f.setAttribute('cy', pos[1]); }
+      document.getElementById('hand-step-lbl').textContent = pos[2];
+    }
+    function toggleHandAuto() {
+      const btn = document.getElementById('btn-hand-auto');
+      if (handAutoTimer) {
+        clearInterval(handAutoTimer); handAutoTimer = null;
+        if (btn) btn.textContent = '▶ Auto 6 Langkah';
+      } else {
+        if (btn) btn.textContent = '⏸ Stop Auto';
+        handAutoTimer = setInterval(() => {
+          setHandStep(((window.handStep || 1) % 6) + 1);
+        }, 2500);
+      }
+    }
+    window.ctgMode = 'normal';
+    function setCTGMode(mode, btn) {
+      window.ctgMode = mode;
+      const info = document.getElementById('s9-info');
+      const map = {
+        normal: '<strong>DJJ Normal (110–160 bpm):</strong> Variabilitas moderat (6–25 bpm), menandakan oksigenasi janin baik.',
+        tachy: '<strong>Takikardia Janin (&gt;160 bpm):</strong> Waspadai demam ibu, infeksi intrauterin (korioamnionitis), dehidrasi, atau hipoksia awal.',
+        brady: '<strong>Bradikardia Janin (&lt;110 bpm):</strong> Curiga kompresi tali pusat berat atau hipoksia akut → segera posisikan ibu miring kiri &amp; lapor DPJP.',
+        late: '<strong>Late Deceleration (Gawat Janin):</strong> Penurunan DJJ setelah puncak kontraksi akibat insufisiensi plasenta → miring kiri, beri O₂, hentikan oksitosin, &amp; eskalasi segera!'
+      };
+      if (info && map[mode]) info.innerHTML = `<p>${map[mode]}</p>`;
+      if (btn) {
+        document.querySelectorAll('#s9-btns button').forEach(b => b.className = 'px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700');
+        btn.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white';
+      }
+    }
+    function updInfusSim() {
+      const fval = (document.getElementById('s8-fluid')?.value || 'NaCl 0,9%|#38bdf8|Isotonik').split('|');
+      const tpm = +(document.getElementById('s8-tpm')?.value || 20);
+      const liq = document.getElementById('infus-liq'), lbl = document.getElementById('infus-lbl-svg');
+      const drop = document.getElementById('infus-drop');
+      if (liq) liq.setAttribute('fill', fval[1]);
+      if (drop) drop.setAttribute('fill', fval[1]);
+      if (lbl) lbl.textContent = fval[0];
+      document.getElementById('s8-tpm-val').textContent = tpm;
+      document.getElementById('infus-status-lbl').textContent = `${tpm} TPM (${tpm > 40 ? 'Cepat' : tpm < 15 ? 'Lambat' : 'Normal'})`;
+      document.getElementById('s8-fluid-desc').innerHTML = `<strong>Infus:</strong> ${fval[0]} — ${fval[2]}`;
+      const leak = document.getElementById('s8-wsd-mode')?.value === 'leak';
+      const wtxt = document.getElementById('s8-wsd-txt');
+      if (wtxt) {
+        wtxt.className = leak ? 'text-[11px] text-amber-400 font-bold' : 'text-[11px] text-emerald-400';
+        wtxt.textContent = leak ? '⚠ Waspada: Bubbling kontinu menandakan kebocoran udara pada sistem WSD / paru.' : '● Normal: cairan naik-turun perlahan mengikuti inspirasi & ekspirasi.';
+      }
+    }
+    function setHandStep(step) {
+      const pos = { 1:[60,68,'Langkah 1: Telapak'], 2:[60,60,'Langkah 2: Punggung'], 3:[56,36,'Langkah 3: Sela Jari'], 4:[60,44,'Langkah 4: Buku Jari'], 5:[28,57,'Langkah 5: Ibu Jari'], 6:[60,20,'Langkah 6: Ujung Jari'] }[step];
+      if (!pos) return;
+      const f = document.getElementById('hand-focus');
+      if (f) { f.setAttribute('cx', pos[0]); f.setAttribute('cy', pos[1]); }
+      document.getElementById('hand-step-lbl').textContent = pos[2];
     }
     function toggleCPR() {
       const btn = document.getElementById('btn-cpr-auto');
@@ -1418,31 +1972,27 @@
       cprCount = 0; document.getElementById('cpr-count').textContent = '0 / 30';
     }
 
-    // SIM 6: AUSKULTASI + UPLOAD MP3 ASLI
-    const uploadedAudio = {};
-    let ausTimer = null, realAudioEl = null;
-    function attachRealAudio(e) {
-      const file = e.target.files[0]; if (!file) return;
-      const key = document.getElementById('mp3-key').value;
-      if (uploadedAudio[key]) URL.revokeObjectURL(uploadedAudio[key]);
-      uploadedAudio[key] = URL.createObjectURL(file);
-      document.getElementById('mp3-msg').textContent = `✓ Terpasang: ${file.name}`;
-    }
+    // SIM 6: AUSKULTASI (FOKUS MENDENGARKAN + PENJELASAN KLINIS)
+    const AUS_DESC = {
+      s1s2: '<strong>S1–S2 ("Lub–Dub"):</strong> Suara jantung normal akibat penutupan katup mitral/trikuspid (S1) dan aorta/pulmonal (S2).',
+      s3: '<strong>S3 Gallop ("Lub–Dub–Ta"):</strong> Dapat menandakan kelebihan cairan (overload) atau gagal jantung pada dewasa.',
+      murmur: '<strong>Murmur Sistolik:</strong> Suara desis aliran darah turbulen akibat stenosis atau regurgitasi katup jantung.',
+      ves: '<strong>Vesikuler:</strong> Suara napas paru normal yang lembut di hampir seluruh lapang paru.',
+      wheeze: '<strong>Wheezing (Mengi):</strong> Suara musik bernada tinggi akibat penyempitan bronkus (mis. asma, PPOK).',
+      crackles: '<strong>Crackles / Ronkhi Basah:</strong> Suara letupan halus seperti gesekan rambut, khas cairan/sekret di alveoli.',
+      stridor: '<strong>Stridor:</strong> Suara inspirasi kasar bernada tinggi akibat obstruksi jalan napas atas — gawat darurat!',
+      bowel: '<strong>Bising Usus Normal:</strong> Bunyi peristaltik usus normal terdengar 5–30 kali per menit di 4 kuadran abdomen.'
+    };
+    let ausTimer = null;
     function stopAllAus() {
       if (ausTimer) { clearInterval(ausTimer); ausTimer = null; }
-      if (realAudioEl) { realAudioEl.pause(); realAudioEl.currentTime = 0; realAudioEl = null; }
       document.getElementById('s6-status').textContent = 'Suara dihentikan.';
     }
     function playAus(k, lbl) {
       ensureAudio(); stopAllAus();
-      if (uploadedAudio[k]) {
-        realAudioEl = new Audio(uploadedAudio[k]);
-        realAudioEl.loop = true; realAudioEl.volume = 0.85;
-        realAudioEl.play().catch(() => {});
-        document.getElementById('s6-status').textContent = '🎧 Memutar MP3 Asli: ' + lbl;
-        return;
-      }
-      document.getElementById('s6-status').textContent = '🔊 Memutar Sintetis Real-Time: ' + lbl;
+      document.getElementById('s6-status').textContent = '🔊 Memutar: ' + lbl;
+      const info = document.getElementById('s6-info');
+      if (info && AUS_DESC[k]) info.innerHTML = AUS_DESC[k];
       const once = () => {
         if (k === 's1s2') { playTone(50, 0.1, 'triangle', 0.5); setTimeout(() => playTone(82, 0.08, 'triangle', 0.4), 260); }
         else if (k === 's3') { playTone(50, 0.1, 'triangle', 0.45); setTimeout(() => playTone(82, 0.08, 'triangle', 0.35), 250); setTimeout(() => playTone(56, 0.08, 'triangle', 0.35), 390); }
@@ -1462,8 +2012,19 @@
       el.classList.toggle('burned');
       let sum = 0;
       document.querySelectorAll('.burn-part.burned').forEach(p => sum += parseFloat(p.dataset.pct));
-      document.getElementById('s7-pct').textContent = sum;
+      const pctEl = document.getElementById('s7-pct');
+      if (pctEl) pctEl.textContent = sum;
       calcS7();
+    }
+    function calcS7() {
+      const pctEl = document.getElementById('s7-pct');
+      const bbEl = document.getElementById('s7-bb');
+      const outEl = document.getElementById('s7-out');
+      if (!pctEl || !bbEl || !outEl) return;
+      const p = parseFloat(pctEl.textContent) || 0;
+      const bb = parseFloat(bbEl.value) || 0;
+      const tot = Math.round(4 * bb * p);
+      outEl.innerHTML = `Total RL 24 jam: <strong>${tot.toLocaleString()} mL</strong> • 8 jam pertama: <strong>${Math.round(tot/2).toLocaleString()} mL</strong> • 16 jam berikutnya: <strong>${Math.round(tot/2).toLocaleString()} mL</strong>`;
     }
     function calcS7() {
       const p = parseFloat(document.getElementById('s7-pct').textContent) || 0;
