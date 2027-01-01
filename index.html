@@ -113,39 +113,64 @@
     details.mod-acc summary { list-style: none; cursor: pointer; }
     details.mod-acc summary::-webkit-details-marker { display: none; }
     details.mod-acc[open] > summary .acc-chev { transform: rotate(180deg); }
+    @keyframes ecgFlow {
+      from { stroke-dashoffset: 120; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+    @keyframes scanBar {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(300%); }
+    }
+    .ecg-live-path {
+      stroke-dasharray: 120;
+      animation: ecgFlow 2.6s linear infinite;
+    }
+    .live-dot {
+      animation: pulseDot 1.2s ease-in-out infinite;
+    }
+    .live-scan {
+      animation: scanBar 2.8s linear infinite;
+    }
   </style>
 </head>
-<body class="pb-12">
+<body class="pb-24 md:pb-12">
   <!-- HEADER UTAMA -->
   <header class="sticky top-0 z-40 glass-bar">
-    <div class="max-w-[1440px] mx-auto px-4 h-16 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="switchView('v-home')">
-        <div class="w-9 h-9 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">+</div>
-        <div>
-          <div class="text-sm font-extrabold leading-tight">Modul Keperawatan <span class="text-emerald-600">V6</span></div>
-          <div class="text-[11px] text-slate-500 hidden sm:block">Akademi Klinis</div>
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 md:h-[72px] flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 cursor-pointer shrink-0 min-w-0" onclick="switchView('v-home')">
+        <div class="w-9 h-9 md:w-10 md:h-10 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white flex items-center justify-center font-extrabold text-lg shadow-md shadow-emerald-600/20 shrink-0">+</div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="text-sm md:text-[15px] font-extrabold tracking-tight leading-tight truncate">Modul Keperawatan</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-600/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20 text-[10px] font-extrabold tracking-wide shrink-0">v6.2</span>
+          </div>
+          <div class="text-[11px] text-slate-500 hidden sm:block tracking-wide">Akademi &amp; Lab Klinis Keperawatan</div>
         </div>
       </div>
 
-      <!-- MENU NAVIGASI ATAS (1 BARIS RAPI) -->
-      <nav class="hidden md:flex items-center gap-0.5 bg-slate-100/90 dark:bg-slate-800/90 p-1 rounded-full border border-slate-200 dark:border-slate-700">
-        <button id="nav-home" onclick="switchView('v-home')" class="whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-sm">Beranda</button>
-        <button id="nav-mod" onclick="switchView('v-mod')" class="whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700">Modul</button>
-        <button id="nav-labs" onclick="switchView('v-labs')" class="whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700">Simulasi</button>
-        <button id="nav-bank" onclick="switchView('v-bank')" class="whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700">Soal</button>
-        <button id="nav-calc" onclick="switchView('v-calc')" class="whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700">Kalkulator</button>
-        <button id="nav-glos" onclick="switchView('v-glos')" class="whitespace-nowrap shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700">Glosarium</button>
+      <!-- MENU NAVIGASI ATAS (ELEGAN DESKTOP) -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100/80 dark:bg-slate-800/80 p-1.5 rounded-full border border-slate-200/80 dark:border-slate-700/80 shadow-inner">
+        <button id="nav-home" onclick="switchView('v-home')" class="whitespace-nowrap shrink-0 px-4 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-sm transition">Beranda</button>
+        <button id="nav-mod" onclick="switchView('v-mod')" class="whitespace-nowrap shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700 transition">Modul</button>
+        <button id="nav-labs" onclick="switchView('v-labs')" class="whitespace-nowrap shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700 transition">Simulasi</button>
+        <button id="nav-bank" onclick="switchView('v-bank')" class="whitespace-nowrap shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700 transition">Soal</button>
+        <button id="nav-calc" onclick="switchView('v-calc')" class="whitespace-nowrap shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700 transition">Kalkulator</button>
+        <button id="nav-glos" onclick="switchView('v-glos')" class="whitespace-nowrap shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/80 dark:hover:bg-slate-700 transition">Glosarium</button>
       </nav>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="openInstallModal()" class="px-2.5 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100" title="Install Aplikasi (PWA)">⬇ Install</button>
-        <button onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800" title="Ganti Tema">◐</button>
-        <button onclick="openAccountModal()" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="openInstallModal()" class="px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition shadow-sm" title="Install Aplikasi (PWA)">⬇<span class="hidden sm:inline"> Install</span></button>
+        <button onclick="toggleTheme()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center justify-center transition shadow-sm" title="Ganti Tema">◐</button>
+        <button onclick="openAccountModal()" class="px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 flex items-center gap-1.5 transition shadow-sm">
           <span id="hdr-dot" class="w-2 h-2 rounded-full bg-slate-300"></span>
-          <span id="hdr-user-txt">Akun</span>
+          <span id="hdr-user-txt" class="hidden sm:inline">Akun</span>
         </button>
-        <button onclick="openDisclaimer()" class="px-2.5 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200" title="Peringatan">⚠</button>
-        <button onclick="openSettingsModal()" class="px-2.5 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700" title="Pengaturan">⚙</button>
+        <button onclick="openDisclaimer()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 flex items-center justify-center transition shadow-sm" title="Peringatan">⚠</button>
+        <button onclick="openSettingsModal()" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center transition shadow-sm" title="Pengaturan">⚙</button>
       </div>
     </div>
   </header>
@@ -244,9 +269,15 @@
 
     <!-- 3. LAB SIMULASI TERPADU -->
     <section id="v-labs" class="view-pane space-y-4">
-      <div>
-        <h2 class="text-xl font-extrabold">Lab Simulasi Real-Time</h2>
-        <p class="text-xs text-slate-500">10 instrumen klinis interaktif dengan audio sintetis realistis</p>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xl font-extrabold">Lab Simulasi Real-Time</h2>
+          <p class="text-xs text-slate-500">10 instrumen klinis interaktif dengan animasi berjalan &amp; audio sintetis realistis</p>
+        </div>
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 live-dot"></span>
+          <span>Semua Animasi Simulasi 1–10 Aktif</span>
+        </div>
       </div>
       <div class="flex flex-wrap gap-2" id="sim-tabs">
         <button onclick="openSim('sim1',this)" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white">1. ICU Monitor</button>
@@ -570,25 +601,33 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="font-extrabold text-base">8. Monitoring Infus Nyata &amp; Sistem Drainase WSD</h3>
-            <p class="text-xs text-slate-500">Atur kecepatan tetesan infus (TPM), jenis cairan, dan simulasi status WSD.</p>
+            <p class="text-xs text-slate-500">Simulasi tetesan infus berjalan, perhitungan kebutuhan cairan (<strong>cc/jam</strong>), estimasi habis kantong, &amp; status WSD.</p>
           </div>
           <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-[11px] font-bold">Infus + Water Seal Chamber</span>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-[190px_1fr] gap-4 items-center">
-          <!-- Visual Botol Infus + Tetesan Animasi -->
-          <div class="p-3 rounded-2xl bg-slate-950 border border-slate-700 flex flex-col items-center">
-            <svg viewBox="0 0 100 150" class="w-28 h-40">
-              <rect x="24" y="10" width="52" height="74" rx="12" fill="#e0f2fe" fill-opacity="0.18" stroke="#38bdf8" stroke-width="2"/>
-              <rect id="infus-liq" x="26" y="34" width="48" height="48" rx="10" fill="#38bdf8" fill-opacity="0.58"/>
-              <text id="infus-lbl-svg" x="50" y="62" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">NaCl 0,9%</text>
+        <div class="grid grid-cols-1 md:grid-cols-[200px_1fr] gap-4 items-center">
+          <!-- Visual Botol Infus + Tetesan Animasi Berjalan -->
+          <div class="p-3 rounded-2xl bg-slate-950 border border-slate-700 flex flex-col items-center space-y-2">
+            <svg viewBox="0 0 100 155" class="w-28 h-44">
+              <rect x="24" y="10" width="52" height="74" rx="12" fill="#e0f2fe" fill-opacity="0.14" stroke="#38bdf8" stroke-width="2"/>
+              <rect id="infus-liq" x="26" y="18" width="48" height="64" rx="10" fill="#38bdf8" fill-opacity="0.62"/>
+              <text id="infus-lbl-svg" x="50" y="54" text-anchor="middle" fill="#fff" font-size="8" font-weight="bold">NaCl 0,9%</text>
+              <text id="infus-vol-svg" x="50" y="66" text-anchor="middle" fill="#e0f2fe" font-size="6.5">500 mL</text>
               <rect x="42" y="84" width="16" height="26" rx="4" fill="#94a3b8" fill-opacity="0.35" stroke="#cbd5e1" stroke-width="1.5"/>
-              <line x1="50" y1="110" x2="50" y2="142" stroke="#cbd5e1" stroke-width="2.5"/>
+              <line x1="50" y1="110" x2="50" y2="146" stroke="#cbd5e1" stroke-width="2.5"/>
               <circle id="infus-drop" cx="50" cy="92" r="3.5" fill="#38bdf8"/>
             </svg>
-            <span id="infus-status-lbl" class="text-[11px] font-mono text-sky-400 font-bold">20 TPM (Normal)</span>
+            <div class="text-center space-y-1">
+              <div id="infus-status-lbl" class="text-[11px] font-mono text-sky-400 font-bold">20 TPM (Normal)</div>
+              <div id="infus-rate-lbl" class="text-[10px] font-mono text-emerald-400">60 cc/jam • ±8.3 jam habis</div>
+            </div>
+            <div class="flex gap-1.5 w-full">
+              <button id="s8-run-btn" onclick="toggleInfusRun()" class="flex-1 py-1 rounded-full bg-emerald-600 text-white text-[10px] font-bold">⏸ Jeda</button>
+              <button onclick="resetInfusLevel()" class="flex-1 py-1 rounded-full bg-slate-800 border border-slate-600 text-slate-200 text-[10px] font-bold">↺ Isi Ulang</button>
+            </div>
           </div>
           <div class="space-y-3 text-xs">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5">
                 <label class="font-bold block">Jenis Cairan Infus</label>
                 <select id="s8-fluid" onchange="updInfusSim()" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5">
@@ -598,8 +637,39 @@
                 </select>
               </div>
               <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                <label class="font-bold block">Volume Kantong (cc)</label>
+                <select id="s8-vol" onchange="updInfusSim()" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5">
+                  <option value="500" selected>500 cc (Standar)</option>
+                  <option value="1000">1000 cc (1 Liter)</option>
+                  <option value="250">250 cc</option>
+                  <option value="100">100 cc (Mini)</option>
+                </select>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                <label class="font-bold block">Faktor Tetes</label>
+                <select id="s8-ft" onchange="updInfusSim()" class="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5">
+                  <option value="20" selected>20 (Makro Dewasa)</option>
+                  <option value="15">15 (Makro Blood Set)</option>
+                  <option value="60">60 (Mikro Anak)</option>
+                </select>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-1.5">
                 <div class="flex justify-between font-bold"><span>Kecepatan (TPM)</span><strong id="s8-tpm-val" class="text-sky-600">20</strong></div>
                 <input id="s8-tpm" type="range" min="10" max="60" value="20" oninput="updInfusSim()" class="w-full accent-sky-600" />
+              </div>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-900/20 border border-emerald-200 grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
+              <div>
+                <div class="text-[10px] text-slate-500 font-semibold">Laju Cairan</div>
+                <div id="s8-cc-hr" class="font-extrabold text-sm text-emerald-700 dark:text-emerald-300">60 cc / jam</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-500 font-semibold">Estimasi 24 Jam</div>
+                <div id="s8-cc-24" class="font-extrabold text-sm text-sky-700 dark:text-sky-300">1.440 cc / 24 jam</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-500 font-semibold">Estimasi Habis Kantong</div>
+                <div id="s8-eta" class="font-extrabold text-sm text-amber-700 dark:text-amber-300">8 jam 20 mnt</div>
               </div>
             </div>
             <div class="p-3 rounded-2xl bg-slate-950 border border-slate-700 text-sky-300 font-mono space-y-1.5">
@@ -613,9 +683,10 @@
               <canvas id="cv-wsd" class="w-full rounded-xl bg-slate-900 border border-slate-800" style="height:70px;"></canvas>
               <div id="s8-wsd-txt" class="text-[11px] text-emerald-400">● Normal: cairan naik-turun perlahan mengikuti inspirasi &amp; ekspirasi.</div>
             </div>
-            <div class="p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200 space-y-1 leading-relaxed">
+            <div class="p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-900/20 border border-sky-200 space-y-1.5 leading-relaxed">
               <p id="s8-fluid-desc"><strong>Infus:</strong> NaCl 0,9% — Isotonik untuk resusitasi &amp; hidrasi umum.</p>
-              <p><strong>Penyakit / Komplikasi:</strong> <em>Flebitis</em> (merah, nyeri, bengkak di jalur IV → cabut &amp; pindah), <em>Pneumotoraks / Efusi Pleura</em> (pasang WSD; jaga botol lebih rendah dari dada).</p>
+              <p><strong>Rumus Cepat:</strong> <code>cc/jam = (TPM × 60) ÷ Faktor Tetes</code> • Contoh: 20 TPM (Makro 20) = <strong>60 cc/jam</strong> → 500 cc habis dalam <strong>±8 jam 20 menit</strong>.</p>
+              <p><strong>Penyakit / Komplikasi:</strong> <em>Flebitis</em> (merah, nyeri, bengkak di jalur IV → cabut &amp; pindah), <em>Overload Cairan / Edema Paru</em> (sesak &amp; ronkhi basah → turunkan tetesan &amp; lapor DPJP), <em>Pneumotoraks / Efusi Pleura</em> (pasang WSD; jaga botol selalu lebih rendah dari dada).</p>
             </div>
           </div>
         </div>
@@ -686,20 +757,38 @@
 
     <!-- 4. BANK SOAL HOTS & VIGNETTE -->
     <section id="v-bank" class="view-pane space-y-4">
-      <div class="card-ui p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-        <div>
-          <h2 class="text-xl font-extrabold">Bank Soal &amp; Ujian Klinis (300 Soal)</h2>
-          <p class="text-xs text-slate-500">Klik pilihan jawaban untuk langsung melihat pembahasan rasionalnya (Hijau = Benar, Merah = Salah).</p>
+      <div class="card-ui p-5 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold">Bank Soal &amp; Ujian Klinis (300 Soal)</h2>
+            <p class="text-xs text-slate-500">Kunci jawaban diacak otomatis • Klik pilihan untuk pembahasan langsung, atau aktifkan <strong>Mode Ujian (Timer)</strong>.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="qb-topic" onchange="renderBank()" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+            <select id="qb-level" onchange="renderBank()" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="all">Semua Level</option>
+              <option value="hots">🔥 HOTS / Kasus Terkini</option>
+              <option value="hard">Hard</option>
+              <option value="medium">Medium</option>
+              <option value="easy">Easy</option>
+            </select>
+          </div>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <select id="qb-topic" onchange="renderBank()" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
-          <select id="qb-level" onchange="renderBank()" class="px-3.5 py-2 rounded-full text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-            <option value="all">Semua Level</option>
-            <option value="hots">🔥 HOTS / Kasus Terkini</option>
-            <option value="hard">Hard</option>
-            <option value="medium">Medium</option>
-            <option value="easy">Easy</option>
-          </select>
+        <!-- BAR MODE UJIAN DENGAN TIMER -->
+        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="exam-dur" class="px-3 py-1.5 rounded-full font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+              <option value="15">⏱ 15 Menit</option>
+              <option value="30" selected>⏱ 30 Menit</option>
+              <option value="60">⏱ 60 Menit</option>
+            </select>
+            <button id="btn-exam-toggle" onclick="toggleExamTimer()" class="px-4 py-1.5 rounded-full font-bold bg-emerald-600 text-white hover:bg-emerald-700">▶ Mulai Ujian</button>
+            <button onclick="resetBankAnswers()" class="px-3.5 py-1.5 rounded-full font-bold border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800">↺ Ulangi</button>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="exam-timer-disp" class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-extrabold">Siap</span>
+            <span id="exam-score-disp" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-extrabold">Skor: 0</span>
+          </div>
         </div>
       </div>
       <div id="qb-list" class="space-y-4"></div>
@@ -957,19 +1046,19 @@
   <!-- FOOTER NAMA PEMBUAT -->
   <footer class="max-w-[1440px] mx-auto px-4 mt-10 pb-8 text-center text-xs text-slate-500 dark:text-slate-400">
     <div class="border-t border-slate-200 dark:border-slate-800 pt-5">
-      <strong>Modul Keperawatan V6</strong> • Media Pembelajaran &amp; Simulasi Klinis • Pembuat: <strong class="text-slate-800 dark:text-slate-200">M Firman Hadi P</strong>
+      <strong>Modul Keperawatan</strong> <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 font-bold text-[10px] mx-0.5">v6.2</span> • Media Pembelajaran &amp; Simulasi Klinis • Pembuat: <strong class="text-slate-800 dark:text-slate-200">M Firman Hadi P</strong>
     </div>
   </footer>
 
-  <!-- MODAL: PERINGATAN & DISCLAIMER (MUNCUL OTOMATIS SAAT DIBUKA) -->
-  <div id="modal-disclaimer" class="modal-bg open" onclick="if(event.target===this)closeDisclaimer()">
-    <div class="card-ui max-w-md w-full p-6 text-center space-y-4">
-      <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-2xl">⚠️</div>
-      <div class="space-y-2">
-        <h3 class="font-extrabold text-lg">Peringatan &amp; Disclaimer Edukasi</h3>
-        <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-          <strong>Modul Keperawatan V6</strong> dibuat <strong>khusus sebagai media pembelajaran dan simulasi</strong>. Aplikasi ini <strong>BUKAN</strong> pengganti SPO rumah sakit, pertimbangan klinis profesional, maupun instruksi dokter penanggung jawab (DPJP) pada pasien nyata.
-        </p>
+  <!-- NAVIGASI BAWAH KHUSUS ANDROID & iOS -->
+  <nav class="md:hidden fixed bottom-2 left-2 right-2 z-40 glass-bar rounded-2xl border border-slate-200 dark:border-slate-700 px-1 py-1.5 flex items-center justify-around shadow-xl">
+    <button onclick="switchView('v-home')" class="flex flex-col items-center text-[10px] font-bold text-slate-700 dark:text-slate-200 px-2 py-1"><span>🏠</span><span>Beranda</span></button>
+    <button onclick="switchView('v-mod')" class="flex flex-col items-center text-[10px] font-bold text-slate-700 dark:text-slate-200 px-2 py-1"><span>📚</span><span>Modul</span></button>
+    <button onclick="switchView('v-labs')" class="flex flex-col items-center text-[10px] font-bold text-slate-700 dark:text-slate-200 px-2 py-1"><span>🫀</span><span>Simulasi</span></button>
+    <button onclick="switchView('v-bank')" class="flex flex-col items-center text-[10px] font-bold text-slate-700 dark:text-slate-200 px-2 py-1"><span>📝</span><span>Soal</span></button>
+    <button onclick="switchView('v-calc')" class="flex flex-col items-center text-[10px] font-bold text-slate-700 dark:text-slate-200 px-2 py-1"><span>🧮</span><span>Hitung</span></button>
+    <button onclick="switchView('v-glos')" class="flex flex-col items-center text-[10px] font-bold text-slate-700 dark:text-slate-200 px-2 py-1"><span>📖</span><span>Istilah</span></button>
+  </nav>
       </div>
       <div class="text-[11px] text-slate-400">Pembuat: <strong class="text-slate-600 dark:text-slate-200">M Firman Hadi P</strong></div>
       <button onclick="closeDisclaimer()" class="w-full py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm">
@@ -1060,7 +1149,14 @@
 
         <!-- Pengaturan Suara & TTS -->
         <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 space-y-2.5">
-          <div class="font-bold text-sm">🔊 Suara &amp; Narasi Modul (TTS)</div>
+          <div class="font-bold text-sm">🔊 Volume Suara &amp; Narasi (TTS)</div>
+          <label class="block space-y-1">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Volume Audio Simulasi (Boost)</span>
+              <strong id="set-vol-lbl">150%</strong>
+            </div>
+            <input id="set-vol-range" type="range" min="0.5" max="3.0" step="0.1" value="1.5" oninput="setAudioVol(this.value)" class="w-full accent-emerald-600" />
+          </label>
           <label class="block space-y-1">
             <div class="flex justify-between">
               <span class="text-slate-500">Kecepatan Baca Suara</span>
@@ -1105,11 +1201,12 @@
     // =========================================================================
     const STATE = JSON.parse(localStorage.getItem('edusim_v6_merged') || 'null') || {
       userName: '', doneMods: [], curMod: 0, bankAns: {}, modAns: {},
-      fontScale: 1, ttsRate: 1, reduceMotion: false, theme: 'light'
+      fontScale: 1, ttsRate: 1, audioVol: 1.5, reduceMotion: false, theme: 'light'
     };
     if (!STATE.modAns) STATE.modAns = {};
     if (!STATE.fontScale) STATE.fontScale = 1;
     if (!STATE.ttsRate) STATE.ttsRate = 1;
+    if (!STATE.audioVol) STATE.audioVol = 1.5;
     if (!STATE.theme) STATE.theme = 'light';
     function saveState() {
       try { localStorage.setItem('edusim_v6_merged', JSON.stringify(STATE)); } catch (e) {}
@@ -1145,6 +1242,10 @@
       const tl = document.getElementById('set-tts-lbl');
       if (tr) tr.value = STATE.ttsRate;
       if (tl) tl.textContent = Number(STATE.ttsRate).toFixed(1) + 'x';
+      const vr = document.getElementById('set-vol-range');
+      const vl = document.getElementById('set-vol-lbl');
+      if (vr) vr.value = STATE.audioVol;
+      if (vl) vl.textContent = Math.round((STATE.audioVol || 1.5) * 100) + '%';
       const rm = document.getElementById('set-reduce-motion');
       if (rm) rm.checked = !!STATE.reduceMotion;
       document.body.style.scrollBehavior = STATE.reduceMotion ? 'auto' : 'smooth';
@@ -1154,6 +1255,13 @@
     }
     function setTtsRate(v) {
       STATE.ttsRate = parseFloat(v) || 1; saveState(); applyPrefs();
+    }
+    function setAudioVol(v) {
+      STATE.audioVol = parseFloat(v) || 1.5;
+      if (typeof masterGain !== 'undefined' && masterGain) {
+        try { masterGain.gain.value = STATE.audioVol; } catch (e) {}
+      }
+      saveState(); applyPrefs();
     }
     function setReduceMotion(on) {
       STATE.reduceMotion = !!on; saveState(); applyPrefs();
@@ -1200,32 +1308,64 @@
 
     (function generateUpTo300() {
       const levels = ['easy', 'medium', 'hard', 'hots'];
+      const distractors = [
+        'Menunda intervensi tanpa melakukan pengkajian ulang',
+        'Mengabaikan peringatan klinis dan tidak mendokumentasikan',
+        'Menjalankan tindakan tanpa verifikasi identitas pasien',
+        'Menggunakan kebiasaan lama tanpa mengacu pada SOP terkini',
+        'Langsung memberi terapi tanpa mengecek tanda vital awal',
+        'Menyerahkan keputusan klinis sepenuhnya kepada keluarga',
+        'Hanya mencatat hasil tanpa melapor bila ada perburukan',
+        'Mengganti alat/prosedur standar tanpa instruksi medis',
+        'Melanjutkan tindakan meskipun pasien mengeluh nyeri hebat',
+        'Melewatkan tahap cuci tangan dan verifikasi alergi'
+      ];
+      const stemBuilders = [
+        (m, sop, l, n) => `[${l.toUpperCase()} #${n} — Konsep ${m[1]}] Pada pelayanan keperawatan terkait ${m[0]}, langkah utama yang paling tepat sesuai standar adalah?`,
+        (m, sop, l, n) => `[${l.toUpperCase()} #${n} — Pengkajian] Seorang pasien baru masuk dengan fokus masalah ${m[1]}. Tindakan awal perawat yang paling aman yaitu?`,
+        (m, sop, l, n) => `[${l.toUpperCase()} #${n} — Red Flag] Untuk menghindari bahaya "${m[5]}", hal pertama yang harus dipastikan perawat pada ${m[0]} adalah?`,
+        (m, sop, l, n) => `[${l.toUpperCase()} #${n} — Prioritas Klinis] Saat melaksanakan SOP pada kasus ${m[1]}, intervensi manakah yang wajib didahulukan?`,
+        (m, sop, l, n) => `[${l.toUpperCase()} #${n} — Keselamatan] Seorang mahasiswa perawat bertanya tentang prinsip ${m[0]}. Jawaban paling akurat adalah?`,
+        (m, sop, l, n) => `[${l.toUpperCase()} #${n} — Evaluasi] Setelah dilakukan tindakan ${m[0]}, bukti bahwa prosedur "${sop}" berjalan sesuai standar yaitu?`,
+        (m, sop, l, n) => `[${l.toUpperCase()} #${n} — Kolaborasi] Ketika terjadi perubahan kondisi pada pasien (${m[1]}), langkah keperawatan yang tepat sebelum melapor dokter adalah?`,
+        (m, sop, l, n) => `[${l.toUpperCase()} #${n} — Edukasi] Dalam mencegah komplikasi berulang pada topik ${m[0]}, prinsip yang harus dijaga perawat ialah?`,
+        (m, sop, l, n) => `[${l.toUpperCase()} #${n} — Penalaran] Mengingat patofisiologi/konsep ${m[1]}, keputusan klinis manakah yang paling berbasis bukti (EBP)?`,
+        (m, sop, l, n) => `[${l.toUpperCase()} #${n} — Shift Handover] Saat operan jaga pasien dengan fokus ${m[0]}, item SOP yang paling krusial untuk ditekankan adalah?`
+      ];
       let idx = BANK.length + 1;
       for (let round = 0; idx <= 300; round++) {
         for (let mi = 0; mi < MODS.length && idx <= 300; mi++) {
           const m = MODS[mi];
           const lvl = levels[(idx + round) % levels.length];
-          const sop = m[6][round % m[6].length];
-          const isHots = lvl === 'hots';
+          const sopList = m[6] || [];
+          const sop = sopList[(idx + round) % sopList.length] || m[1];
+          const qText = stemBuilders[(idx + round) % stemBuilders.length](m, sop, lvl, idx);
+          const d1 = distractors[(idx + 1) % distractors.length];
+          const d2 = distractors[(idx + 3) % distractors.length];
+          const d3 = distractors[(idx + 5) % distractors.length];
           BANK.push({
-            id: 'b' + idx,
+            id: 'g' + idx,
             topic: m[0],
             lvl,
-            q: isHots
-              ? `[HOTS #${idx} — ${m[1]}] Perawat menemukan kondisi klinis terkait topik ${m[0]}. Berdasarkan prinsip keselamatan pasien, tindakan prioritas utama adalah?`
-              : `[Soal #${idx} — ${m[1]}] Pada prosedur ${m[0]}, manakah langkah SOP dan prinsip utama yang paling tepat?`,
-            opts: [
-              sop,
-              'Menunda intervensi tanpa melakukan pengkajian ulang',
-              'Mengabaikan peringatan klinis dan tidak mendokumentasikan',
-              'Menjalankan tindakan tanpa verifikasi identitas pasien'
-            ],
+            q: qText,
+            opts: [sop, d1, d2, d3],
             ans: 0,
-            exp: `Pembahasan: ${m[4]} Perhatian khusus (Red Flag): ${m[5]} Oleh karena itu, langkah "${sop}" adalah pilihan paling aman dan sesuai SOP.`
+            exp: `${m[4]} Perhatian khusus (Red Flag): ${m[5]} Oleh karena itu, langkah "${sop}" adalah pilihan paling aman dan sesuai SOP.`
           });
           idx++;
         }
       }
+      // Acak posisi kunci jawaban agar TIDAK selalu di pilihan A
+      BANK.forEach((q, qi) => {
+        const correctText = q.opts[q.ans];
+        const arr = [...q.opts];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = (qi * 31 + i * 17 + 7) % (i + 1);
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        q.opts = arr;
+        q.ans = arr.indexOf(correctText);
+      });
     })();
 
     const GLOSSARY = [
@@ -1427,7 +1567,10 @@
       document.getElementById('mod-content').innerHTML = `
         <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
           <div>
-            <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">${m[2].toUpperCase()}</span>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">${m[2].toUpperCase()}</span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-[10px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-sky-500 live-dot"></span>LIVE</span>
+            </div>
             <h2 class="text-xl font-extrabold mt-2">${m[0]}</h2>
           </div>
           <div class="flex flex-wrap gap-2">
@@ -1438,15 +1581,48 @@
           </div>
         </div>
 
+        <!-- BANNER ANIMASI BERJALAN DI SETIAP MODUL -->
+        <div class="relative overflow-hidden rounded-2xl bg-slate-950 border border-slate-800 px-4 py-3 flex items-center justify-between gap-4">
+          <div class="absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-emerald-500/10 to-transparent live-scan pointer-events-none"></div>
+          <div class="flex items-center gap-3 min-w-0">
+            <svg viewBox="0 0 120 32" class="w-24 h-7 shrink-0">
+              <path d="M0 16 H22 L28 6 L36 26 L44 12 L50 16 H78 L84 8 L92 24 L98 16 H120" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="ecg-live-path"/>
+            </svg>
+            <div class="text-xs min-w-0">
+              <div class="font-bold text-emerald-400 truncate">Alur Visual Klinis • ${m[1]}</div>
+              <div class="text-[11px] text-slate-400 truncate">Animasi pemantauan aktif — klik tombol Simulator untuk praktik interaktif.</div>
+            </div>
+          </div>
+          <button onclick="jumpToSim('${m[3]}')" class="shrink-0 px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">Buka Lab →</button>
+        </div>
+
         <details class="mod-acc rounded-2xl bg-sky-50/70 dark:bg-sky-900/20 border border-sky-200 dark:border-sky-800 overflow-hidden" open>
           <summary class="p-4 flex items-center justify-between text-sm font-bold text-sky-900 dark:text-sky-200 hover:bg-sky-100/50 transition">
-            <span>📘 Konsep Dasar &amp; Penalaran Klinis</span>
+            <span>📘 Materi Kuliah Lengkap &amp; Penalaran Klinis</span>
             <span class="acc-chev text-xs transition-transform">▼</span>
           </summary>
-          <div class="px-4 pb-4 text-sm space-y-2 border-t border-sky-200/60 dark:border-sky-800/60 pt-3">
-            <p>${m[4]}</p>
-            <div class="p-3 rounded-xl bg-white/70 dark:bg-slate-900/50 text-xs text-slate-700 dark:text-slate-300">
-              <strong>Penjelasan Mendalam:</strong> Sebelum melakukan intervensi pada topik <strong>${m[0]}</strong>, perawat wajib memahami mekanisme fisiologis/patofisiologis yang mendasari, menghubungkan data subjektif-objektif pasien (${m[1]}), serta menetapkan prioritas berdasarkan prinsip <em>Airway–Breathing–Circulation</em> dan keselamatan pasien.
+          <div class="px-4 pb-4 text-sm space-y-3 border-t border-sky-200/60 dark:border-sky-800/60 pt-3">
+            <div>
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-sky-700 dark:text-sky-300 mb-1">A. Definisi &amp; Konsep Utama</h4>
+              <p class="leading-relaxed">${m[4]}</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-sky-100 dark:border-slate-700">
+                <strong class="text-sky-800 dark:text-sky-300 block mb-1">B. Patofisiologi / Mekanisme Klinis</strong>
+                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Pada topik <strong>${m[1]}</strong>, gangguan fisiologis yang tidak segera terdeteksi dapat memicu kompensasi tubuh hingga gagal organ. Pemantauan parameter objektif secara berkala adalah kunci deteksi dini.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-sky-100 dark:border-slate-700">
+                <strong class="text-sky-800 dark:text-sky-300 block mb-1">C. Pengkajian &amp; Data Fokus</strong>
+                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Kaji keluhan subjektif pasien, tanda vital lengkap (TD, HR, RR, Suhu, SpO₂), status kesadaran, serta hasil penunjang yang berkaitan dengan <strong>${m[0]}</strong>.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-sky-100 dark:border-slate-700">
+                <strong class="text-sky-800 dark:text-sky-300 block mb-1">D. Diagnosis &amp; Intervensi (SDKI–SLKI–SIKI)</strong>
+                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Prioritaskan diagnosis mengancam nyawa (prinsip <em>ABCDE</em>). Laksanakan tindakan mandiri &amp; kolaboratif sesuai SOP dengan evaluasi luaran yang terukur.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-sky-100 dark:border-slate-700">
+                <strong class="text-sky-800 dark:text-sky-300 block mb-1">E. Edukasi Pasien &amp; Keluarga</strong>
+                <p class="text-slate-600 dark:text-slate-300 leading-relaxed">Jelaskan tujuan tindakan, tanda bahaya (<em>red flag</em>) yang wajib segera dilaporkan, serta cara perawatan lanjutan di rumah menggunakan bahasa yang mudah dipahami.</p>
+              </div>
             </div>
           </div>
         </details>
@@ -1525,19 +1701,36 @@
     // =========================================================================
     // 4. SIMULATOR & WEB AUDIO (ICU, RJP, AUSKULTASI + MP3, RULE OF 9s)
     // =========================================================================
-    let audioCtx = null, s1AudioOn = false, s1Frozen = false, s1Rhy = 'NSR', s1HR = 76, s1Sp = 98, s1RR = 16;
+    let audioCtx = null, masterGain = null, s1AudioOn = false, s1Frozen = false, s1Rhy = 'NSR', s1HR = 76, s1Sp = 98, s1RR = 16;
     let gTime = 0, s1SweepX = 0, s1BeepTimer = null, ventAudioOn = false, ventTimer = null;
     function ensureAudio() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = STATE.audioVol || 1.5;
+        masterGain.connect(audioCtx.destination);
+      }
+      if (masterGain) masterGain.gain.value = STATE.audioVol || 1.5;
       if (audioCtx.state === 'suspended') audioCtx.resume();
     }
-    function playTone(f = 880, d = 0.08, type = 'sine', gm = 0.2) {
+    function playTone(f = 880, d = 0.08, type = 'sine', gm = 0.35) {
       if (!audioCtx) return;
       try {
         const t = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
         o.type = type; o.frequency.setValueAtTime(f, t);
         g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(gm, t + 0.005); g.gain.exponentialRampToValueAtTime(0.001, t + d);
-        o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + d + 0.02);
+        o.connect(g); g.connect(masterGain || audioCtx.destination); o.start(t); o.stop(t + d + 0.02);
+      } catch (e) {}
+    }
+    function playNoise(d = 0.25, f = 550, q = 1.5, gm = 0.32) {
+      if (!audioCtx) return;
+      try {
+        const b = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * d), audioCtx.sampleRate), dt = b.getChannelData(0);
+        for (let i = 0; i < dt.length; i++) dt[i] = Math.random() * 2 - 1;
+        const s = audioCtx.createBufferSource(); s.buffer = b;
+        const fl = audioCtx.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = q;
+        const g = audioCtx.createGain(); g.gain.value = gm;
+        s.connect(fl); fl.connect(g); g.connect(masterGain || audioCtx.destination); s.start();
       } catch (e) {}
     }
     function playNoise(d = 0.25, f = 550, q = 1.5, gm = 0.18) {
@@ -1696,20 +1889,21 @@
         vctx.stroke();
         vctx.fillStyle = '#94a3b8'; vctx.font = 'bold 10px monospace';
         vctx.fillText(`FLOW / PRESSURE — VT ${vt} mL • RR ${rr} x/m`, 10, 16);
-        const lungs = document.getElementById('vent-lungs');
-        const plbl = document.getElementById('vent-phase-lbl');
-        if (lungs) {
-          const br = Math.sin(gTime * (rr / 8));
-          const sc = 1 + (br > 0 ? br * 0.14 : br * 0.04);
-          lungs.style.transform = `scale(${sc.toFixed(3)})`;
-          if (plbl) plbl.textContent = br > 0 ? 'INSPIRASI (Mengembang)' : 'EKSPIRASI (Mengempis)';
-        }
       }
-      // Animasi tetesan infus (sim8)
+      // Animasi tetesan infus (sim8) & penurunan permukaan cairan botol secara real-time
       const drop = document.getElementById('infus-drop');
       if (drop && drop.offsetParent !== null) {
         const tpm = +(document.getElementById('s8-tpm')?.value || 20);
-        drop.setAttribute('cy', String(88 + ((gTime * (tpm * 1.6)) % 24)));
+        if (window.infusRunning) {
+          drop.setAttribute('cy', String(88 + ((gTime * (tpm * 1.6)) % 24)));
+          window.infusPct = Math.max(8, (window.infusPct ?? 100) - (tpm * 0.0008));
+          const liq = document.getElementById('infus-liq');
+          if (liq) {
+            const h = Math.round((window.infusPct / 100) * 64);
+            liq.setAttribute('y', String(82 - h));
+            liq.setAttribute('height', String(h));
+          }
+        }
       }
       // Animasi aliran dializer (sim10)
       const hdb = document.getElementById('hd-blood');
@@ -1912,41 +2106,54 @@
     function toggleHandAuto() {
       const btn = document.getElementById('btn-hand-auto');
       if (handAutoTimer) {
-        clearInterval(handAutoTimer); handAutoTimer = null;
+        clearInterval(handAutoTimer);
+        handAutoTimer = null;
         if (btn) btn.textContent = '▶ Auto 6 Langkah';
       } else {
         if (btn) btn.textContent = '⏸ Stop Auto';
         handAutoTimer = setInterval(() => {
-          setHandStep(((window.handStep || 1) % 6) + 1);
+          const next = ((window.handStep || 1) % 6) + 1;
+          setHandStep(next);
         }, 2500);
       }
     }
-    window.ctgMode = 'normal';
-    function setCTGMode(mode, btn) {
-      window.ctgMode = mode;
-      const info = document.getElementById('s9-info');
-      const map = {
-        normal: '<strong>DJJ Normal (110–160 bpm):</strong> Variabilitas moderat (6–25 bpm), menandakan oksigenasi janin baik.',
-        tachy: '<strong>Takikardia Janin (&gt;160 bpm):</strong> Waspadai demam ibu, infeksi intrauterin (korioamnionitis), dehidrasi, atau hipoksia awal.',
-        brady: '<strong>Bradikardia Janin (&lt;110 bpm):</strong> Curiga kompresi tali pusat berat atau hipoksia akut → segera posisikan ibu miring kiri &amp; lapor DPJP.',
-        late: '<strong>Late Deceleration (Gawat Janin):</strong> Penurunan DJJ setelah puncak kontraksi akibat insufisiensi plasenta → miring kiri, beri O₂, hentikan oksitosin, &amp; eskalasi segera!'
-      };
-      if (info && map[mode]) info.innerHTML = `<p>${map[mode]}</p>`;
-      if (btn) {
-        document.querySelectorAll('#s9-btns button').forEach(b => b.className = 'px-3 py-1.5 rounded-full text-xs font-bold border border-slate-200 dark:border-slate-700');
-        btn.className = 'px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-600 text-white';
-      }
+    window.infusRunning = true;
+    window.infusPct = 100;
+    function toggleInfusRun() {
+      window.infusRunning = !window.infusRunning;
+      const b = document.getElementById('s8-run-btn');
+      if (b) b.textContent = window.infusRunning ? '⏸ Jeda' : '▶ Mulai';
+    }
+    function resetInfusLevel() {
+      window.infusPct = 100;
     }
     function updInfusSim() {
       const fval = (document.getElementById('s8-fluid')?.value || 'NaCl 0,9%|#38bdf8|Isotonik').split('|');
       const tpm = +(document.getElementById('s8-tpm')?.value || 20);
+      const vol = +(document.getElementById('s8-vol')?.value || 500);
+      const ft = +(document.getElementById('s8-ft')?.value || 20);
+      const ccHr = (tpm * 60) / ft;
+      const cc24 = Math.round(ccHr * 24);
+      const hrs = vol / ccHr;
+      const hInt = Math.floor(hrs);
+      const mInt = Math.round((hrs - hInt) * 60);
       const liq = document.getElementById('infus-liq'), lbl = document.getElementById('infus-lbl-svg');
+      const volSvg = document.getElementById('infus-vol-svg');
       const drop = document.getElementById('infus-drop');
       if (liq) liq.setAttribute('fill', fval[1]);
       if (drop) drop.setAttribute('fill', fval[1]);
       if (lbl) lbl.textContent = fval[0];
+      if (volSvg) volSvg.textContent = vol + ' cc';
       document.getElementById('s8-tpm-val').textContent = tpm;
       document.getElementById('infus-status-lbl').textContent = `${tpm} TPM (${tpm > 40 ? 'Cepat' : tpm < 15 ? 'Lambat' : 'Normal'})`;
+      const rateLbl = document.getElementById('infus-rate-lbl');
+      if (rateLbl) rateLbl.textContent = `${Math.round(ccHr)} cc/jam • ±${hrs.toFixed(1)} jam habis`;
+      const ccHrEl = document.getElementById('s8-cc-hr');
+      const cc24El = document.getElementById('s8-cc-24');
+      const etaEl = document.getElementById('s8-eta');
+      if (ccHrEl) ccHrEl.textContent = `${Math.round(ccHr)} cc / jam`;
+      if (cc24El) cc24El.textContent = `${cc24.toLocaleString('id-ID')} cc / 24 jam`;
+      if (etaEl) etaEl.textContent = `${hInt} jam ${mInt} mnt`;
       document.getElementById('s8-fluid-desc').innerHTML = `<strong>Infus:</strong> ${fval[0]} — ${fval[2]}`;
       const leak = document.getElementById('s8-wsd-mode')?.value === 'leak';
       const wtxt = document.getElementById('s8-wsd-txt');
@@ -2042,6 +2249,44 @@
       const topics = ['Semua Topik', ...new Set(BANK.map(x => x.topic))];
       sel.innerHTML = topics.map(t => `<option value="${t}">${t}</option>`).join('');
     }
+    let examTimer = null, examRemSec = 0;
+    function toggleExamTimer() {
+      const btn = document.getElementById('btn-exam-toggle');
+      const disp = document.getElementById('exam-timer-disp');
+      if (examTimer) {
+        clearInterval(examTimer); examTimer = null;
+        if (btn) btn.textContent = '▶ Lanjut Ujian';
+        return;
+      }
+      if (examRemSec <= 0) {
+        examRemSec = (parseInt(document.getElementById('exam-dur')?.value, 10) || 30) * 60;
+      }
+      if (btn) btn.textContent = '⏸ Jeda Ujian';
+      const tick = () => {
+        const m = String(Math.floor(examRemSec / 60)).padStart(2, '0');
+        const s = String(examRemSec % 60).padStart(2, '0');
+        if (disp) disp.textContent = `⏱ ${m}:${s}`;
+        if (examRemSec <= 0) {
+          clearInterval(examTimer); examTimer = null;
+          if (btn) btn.textContent = '▶ Mulai Ujian';
+          if (disp) disp.textContent = 'Waktu Habis!';
+          ensureAudio(); playTone(880, 0.25);
+        }
+        examRemSec--;
+      };
+      tick();
+      examTimer = setInterval(tick, 1000);
+    }
+    function resetBankAnswers() {
+      STATE.bankAns = {}; saveState();
+      if (examTimer) { clearInterval(examTimer); examTimer = null; }
+      examRemSec = 0;
+      const btn = document.getElementById('btn-exam-toggle');
+      const disp = document.getElementById('exam-timer-disp');
+      if (btn) btn.textContent = '▶ Mulai Ujian';
+      if (disp) disp.textContent = 'Siap';
+      renderBank();
+    }
     function answerBank(id, oi) {
       STATE.bankAns[id] = oi; saveState(); renderBank();
     }
@@ -2051,6 +2296,12 @@
       const topic = document.getElementById('qb-topic')?.value || 'Semua Topik';
       const lvl = document.getElementById('qb-level')?.value || 'all';
       const items = BANK.filter(x => (topic === 'Semua Topik' || x.topic === topic) && (lvl === 'all' || x.lvl === lvl));
+      const scoreEl = document.getElementById('exam-score-disp');
+      if (scoreEl) {
+        const answeredCount = items.filter(x => STATE.bankAns[x.id] !== undefined).length;
+        const correctCount = items.filter(x => STATE.bankAns[x.id] === x.ans).length;
+        scoreEl.textContent = `Skor: ${correctCount}/${answeredCount || 0}`;
+      }
       list.innerHTML = items.map((q, idx) => {
         const picked = STATE.bankAns[q.id];
         const answered = picked !== undefined;
@@ -2206,6 +2457,7 @@
     calcHS();
     calcMB();
     calcS7();
+    updInfusSim();
     renderGlos();
     requestAnimationFrame(drawICU);
 
